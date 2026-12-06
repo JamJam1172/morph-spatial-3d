@@ -1,0 +1,287 @@
+[
+  {
+    "id": "TC01",
+    "category": "academic_thesis",
+    "expected_mode": "structure",
+    "title": "硕士毕业论文·中国城市智能经济格局与驱动因素",
+    "input_type": "preset_blueprint",
+    "preset_id": "thesis_spatial_3d",
+    "prompt": "拆解硕士论文《中国城市智能经济发展格局测度及其驱动因素研究》，要求按核心命题→四阶段章节主干→方法与实证证据分层，体现不等权与跨层支撑关系。",
+    "checks": ["asymmetric_layers", "weight_gradient", "cross_layer_arrows", "source_provenance", "morandi_offline_webgl"]
+  },
+  {
+    "id": "TC02",
+    "category": "work_plan",
+    "expected_mode": "schedule",
+    "title": "4周AI产品实习冲刺与开源项目工作计划",
+    "input_type": "preset_blueprint",
+    "preset_id": "workplan_spatial_3d",
+    "prompt": "把我的春季AI产品实习冲刺与开源项目4周工作计划做成3D排期看板，Y轴按P0/P1/P2紧急度分层，X轴按第1周到第4周时间推进，包含同周并行任务与重点高亮。",
+    "checks": ["schedule_mode", "parallel_tasks", "pinned_highlights", "timeline_editable", "morandi_offline_webgl"]
+  },
+  {
+    "id": "TC03",
+    "category": "business_plan",
+    "expected_mode": "structure",
+    "title": "AI空间文档工作台0-1商业计划书与PRD",
+    "input_type": "preset_blueprint",
+    "preset_id": "product_bp_spatial_3d",
+    "prompt": "把AI空间文档工作台0-1商业计划书拆解为北极星目标→3大非对称战略支柱→交付与风险项，标出长文档幻觉P0阻塞风险对多支柱的传导。",
+    "checks": ["asymmetric_layers", "not_four_box", "risk_links", "source_provenance", "morandi_offline_webgl"]
+  },
+  {
+    "id": "TC04",
+    "category": "long_doc_chunking",
+    "expected_mode": "structure",
+    "title": "3万字超长Markdown论文全篇分段抽样（防截断尾段丢失）",
+    "input_type": "synthetic_long_md",
+    "prompt": "验证14章超长中文论文在parse_input.py中不截断尾段，同时保留第1章导论、中段实证与第14章政策结论及章节目录。",
+    "checks": ["full_arc_no_tail_loss", "section_outline_present"]
+  },
+  {
+    "id": "TC05",
+    "category": "office_csv",
+    "expected_mode": "structure",
+    "title": "CSV业务指标表自动统计与数值画像",
+    "input_type": "synthetic_csv",
+    "prompt": "解析包含城市、综合得分、创新指数、生态得分的CSV表格，自动计算min/max/avg/sum统计量。",
+    "checks": ["table_numeric_stats"]
+  },
+  {
+    "id": "TC06",
+    "category": "office_xlsx",
+    "expected_mode": "structure",
+    "title": "多Sheet Excel工作簿（含inlineStr）零依赖解析",
+    "input_type": "synthetic_xlsx",
+    "prompt": "解析包含多个Sheet和inlineStr字符串格式的.xlsx文件，正确提取表名与数值统计。",
+    "checks": ["xlsx_inline_str_and_multisheet"]
+  },
+  {
+    "id": "TC07",
+    "category": "office_docx",
+    "expected_mode": "structure",
+    "title": "Word(.docx)商业计划书零依赖XML解析与分章",
+    "input_type": "synthetic_docx",
+    "prompt": "解析包含多章节标题的Word(.docx)文件，提取完整正文与章节索引。",
+    "checks": ["docx_sections_extracted"]
+  },
+  {
+    "id": "TC08",
+    "category": "office_pptx",
+    "expected_mode": "structure",
+    "title": "PPT(.pptx)答辩演示文稿逐页锚点解析",
+    "input_type": "synthetic_pptx",
+    "prompt": "解析多页.pptx文件，按Slide 1..N生成页码锚点供source_ref溯源。",
+    "checks": ["pptx_slide_anchors"]
+  },
+  {
+    "id": "TC09",
+    "category": "high_parallel_schedule",
+    "expected_mode": "schedule",
+    "title": "高密度并行任务压力测试（单层单周6个并行任务 + 5层优先级）",
+    "input_type": "custom_blueprint",
+    "blueprint": {
+      "title": "大型版本发布·高并行度3D排期压力测试",
+      "doc_type": "发布排期",
+      "workspace_mode": "schedule",
+      "timeline_labels": ["W1 需求", "W2 开发", "W3 联调", "W4 灰度", "W5 全量"],
+      "layers": [
+        {"id": "P0", "name": "阻塞红线"},
+        {"id": "P1", "name": "核心功能"},
+        {"id": "P2", "name": "性能与评测"},
+        {"id": "P3", "name": "运营与文档"},
+        {"id": "P4", "name": "长期技术债"}
+      ],
+      "nodes": [
+        {"id": "m1", "title": "核心接口冻结", "layer": 0, "order": 1, "weight": 5, "pinned": true, "status": "已完成"},
+        {"id": "m2", "title": "端到端联调验收", "layer": 0, "order": 3, "weight": 5, "pinned": true, "status": "紧急卡点"},
+        {"id": "m3", "title": "全量上线发布", "layer": 0, "order": 5, "weight": 5, "pinned": true, "status": "待开始"},
+        {"id": "p1", "title": "并行1：PDF分块引擎", "layer": 1, "order": 2, "weight": 4, "status": "进行中"},
+        {"id": "p2", "title": "并行2：3D箭头渲染器", "layer": 1, "order": 2, "weight": 4, "status": "进行中"},
+        {"id": "p3", "title": "并行3：时间轴编辑弹窗", "layer": 1, "order": 2, "weight": 3, "status": "进行中"},
+        {"id": "p4", "title": "并行4：莫兰迪配色主题", "layer": 1, "order": 2, "weight": 3, "status": "已完成"},
+        {"id": "p5", "title": "并行5：星标高亮与过滤", "layer": 1, "order": 2, "weight": 4, "status": "进行中"},
+        {"id": "p6", "title": "并行6：Undo/Diff导出", "layer": 1, "order": 2, "weight": 3, "status": "待开始"},
+        {"id": "q1", "title": "15题自动化评测回归", "layer": 2, "order": 3, "weight": 4, "status": "待开始"},
+        {"id": "o1", "title": "GitHub README与动图", "layer": 3, "order": 4, "weight": 3, "status": "待开始"},
+        {"id": "t1", "title": "WebGPU渲染预研", "layer": 4, "order": 5, "weight": 2, "status": "待开始"}
+      ],
+      "links": [
+        {"from": "m1", "to": "p1", "label": "接口契约"},
+        {"from": "p1", "to": "m2", "label": "合入主干"},
+        {"from": "p2", "to": "m2", "label": "合入主干"},
+        {"from": "p5", "to": "m2", "label": "合入主干"},
+        {"from": "m2", "to": "q1", "label": "触发评测"},
+        {"from": "q1", "to": "m3", "label": "门禁放行", "kind": "risk"},
+        {"from": "o1", "to": "m3", "label": "同步官宣"}
+      ]
+    },
+    "prompt": "把大型软件版本发布计划整理为5层优先级×5周时间轴排期，第2周核心功能层有6个并行研发任务。",
+    "checks": ["schedule_mode", "parallel_tasks", "five_layers_supported", "morandi_offline_webgl"]
+  },
+  {
+    "id": "TC10",
+    "category": "diagnostics_edge",
+    "expected_mode": "structure",
+    "title": "结构体检边缘用例（含孤岛节点与薄弱支柱检测）",
+    "input_type": "custom_blueprint",
+    "blueprint": {
+      "title": "组织架构重组方案·结构漏洞体检测试",
+      "doc_type": "管理咨询方案",
+      "workspace_mode": "structure",
+      "layers": [
+        {"id": "L0", "name": "战略目标"},
+        {"id": "L1", "name": "核心举措"},
+        {"id": "L2", "name": "落地抓手"}
+      ],
+      "nodes": [
+        {"id": "g0", "title": "年度降本增效15%", "layer": 0, "order": 1, "weight": 5},
+        {"id": "a1", "title": "供应链集采整合", "layer": 1, "order": 1, "weight": 4},
+        {"id": "a2", "title": "AI客服自动化替代", "layer": 1, "order": 2, "weight": 5},
+        {"id": "e1", "title": "华东仓统一招标", "layer": 2, "order": 1, "weight": 3},
+        {"id": "orphan_1", "title": "未关联的旧IT迁移想法", "layer": 2, "order": 2, "weight": 2}
+      ],
+      "links": [
+        {"from": "e1", "to": "a1", "label": "落地支撑"},
+        {"from": "a1", "to": "g0", "label": "贡献8%"},
+        {"from": "a2", "to": "g0", "label": "贡献7%"}
+      ]
+    },
+    "prompt": "诊断组织架构重组方案中的论据薄弱举措与孤岛节点。",
+    "checks": ["diagnostics_present", "morandi_offline_webgl"]
+  },
+  {
+    "id": "TC11",
+    "category": "two_layer_minimal",
+    "expected_mode": "structure",
+    "title": "极简2层决策框架（验证不强制凑3层或4板块）",
+    "input_type": "custom_blueprint",
+    "blueprint": {
+      "title": "Offer选择三维决策框架",
+      "doc_type": "个人决策",
+      "workspace_mode": "structure",
+      "layers": [
+        {"id": "L0", "name": "最终去向决策"},
+        {"id": "L1", "name": "核心权衡维度"}
+      ],
+      "nodes": [
+        {"id": "dec", "title": "锁定最具成长性的AI PM实习", "layer": 0, "order": 1, "weight": 5, "pinned": true},
+        {"id": "d1", "title": "核心业务壁垒与项目含金量", "layer": 1, "order": 1, "weight": 5},
+        {"id": "d2", "title": "转正HC与导师带教投入", "layer": 1, "order": 2, "weight": 4},
+        {"id": "d3", "title": "城市成本与论文兼顾度", "layer": 1, "order": 3, "weight": 3}
+      ],
+      "links": [
+        {"from": "d1", "to": "dec", "label": "权重50%"},
+        {"from": "d2", "to": "dec", "label": "权重30%"},
+        {"from": "d3", "to": "dec", "label": "权重20%"}
+      ]
+    },
+    "prompt": "帮我用极简2层结构梳理AI产品实习Offer选择的核心权衡维度。",
+    "checks": ["two_layer_valid", "morandi_offline_webgl"]
+  },
+  {
+    "id": "TC12",
+    "category": "legacy_compat",
+    "expected_mode": "structure",
+    "title": "旧版systems/planets蓝图向后兼容自动升级",
+    "input_type": "custom_blueprint",
+    "blueprint": {
+      "board_title": "旧版星系JSON兼容测试",
+      "summary": "验证旧schema仍能无缝编译为新版莫兰迪3D工作台",
+      "systems": [
+        {"id": "s1", "name": "模块A", "summary": "核心能力A", "planets": [{"id": "p1", "name": "子项1", "detail": "详情1"}]},
+        {"id": "s2", "name": "模块B", "summary": "核心能力B", "planets": [{"id": "p2", "name": "子项2", "detail": "详情2"}]}
+      ]
+    },
+    "prompt": "兼容旧版星系JSON格式并自动升级到新版建筑分层工作台。",
+    "checks": ["legacy_normalized", "morandi_offline_webgl"]
+  },
+  {
+    "id": "TC13",
+    "category": "qualitative_policy",
+    "expected_mode": "structure",
+    "title": "纯定性政策/文献综述（禁止强行公式化或塞滑块）",
+    "input_type": "custom_blueprint",
+    "blueprint": {
+      "title": "欧盟AI法案与中美监管范式对比综述",
+      "doc_type": "政策研究",
+      "workspace_mode": "structure",
+      "layers": [
+        {"id": "L0", "name": "核心制度分歧"},
+        {"id": "L1", "name": "三大监管范式"},
+        {"id": "L2", "name": "企业合规影响"}
+      ],
+      "nodes": [
+        {"id": "c0", "title": "风险分级立法 vs 敏捷行业治理", "layer": 0, "order": 1, "weight": 5},
+        {"id": "eu", "title": "欧盟：统一风险分级硬法", "layer": 1, "order": 1, "weight": 4},
+        {"id": "us", "title": "美国：行政令与行业自律并行", "layer": 1, "order": 2, "weight": 4},
+        {"id": "cn", "title": "中国：算法备案与生成式办法", "layer": 1, "order": 3, "weight": 4},
+        {"id": "imp1", "title": "高风险模型强制透明度审计", "layer": 2, "order": 1, "weight": 4},
+        {"id": "imp2", "title": "出海产品需分区域隔离数据流", "layer": 2, "order": 2, "weight": 5, "pinned": true}
+      ],
+      "links": [
+        {"from": "eu", "to": "c0", "label": "强监管代表"},
+        {"from": "us", "to": "c0", "label": "市场优先代表"},
+        {"from": "cn", "to": "c0", "label": "安全发展并重"},
+        {"from": "imp1", "to": "eu", "label": "合规约束"},
+        {"from": "imp2", "to": "eu", "label": "跨境影响", "kind": "risk"},
+        {"from": "imp2", "to": "cn", "label": "备案联动", "kind": "risk"}
+      ]
+    },
+    "prompt": "梳理欧盟AI法案、美国行政令与中国生成式AI管理办法的制度分歧与企业合规影响（纯定性）。",
+    "checks": ["qualitative_clean", "morandi_offline_webgl"]
+  },
+  {
+    "id": "TC14",
+    "category": "study_roadmap",
+    "expected_mode": "schedule",
+    "title": "考研/考证冲刺8周学习排期（时间轴扩展测试）",
+    "input_type": "custom_blueprint",
+    "blueprint": {
+      "title": "大模型算法与产品实战·6周学习计划",
+      "doc_type": "学习计划",
+      "workspace_mode": "schedule",
+      "timeline_labels": ["W1 基础", "W2 RAG", "W3 Agent", "W4 评测", "W5 实战", "W6 复盘"],
+      "layers": [
+        {"id": "P0", "name": "必学主线"},
+        {"id": "P1", "name": "动手项目"}
+      ],
+      "nodes": [
+        {"id": "l1", "title": "Prompt与结构化输出", "layer": 0, "order": 1, "weight": 4},
+        {"id": "l2", "title": "RAG检索与分块策略", "layer": 0, "order": 2, "weight": 4},
+        {"id": "l3", "title": "Agent工具调用与MCP", "layer": 0, "order": 3, "weight": 5, "pinned": true},
+        {"id": "l4", "title": "Eval评测集与Badcase归因", "layer": 0, "order": 4, "weight": 5, "pinned": true},
+        {"id": "pr1", "title": "复现一个多格式文档Skill", "layer": 1, "order": 5, "weight": 4},
+        {"id": "pr2", "title": "整理开源文档与面试案例", "layer": 1, "order": 6, "weight": 4}
+      ],
+      "links": [
+        {"from": "l1", "to": "l2", "label": "前置"},
+        {"from": "l2", "to": "l3", "label": "前置"},
+        {"from": "l3", "to": "l4", "label": "前置"},
+        {"from": "l4", "to": "pr1", "label": "验收标准"},
+        {"from": "pr1", "to": "pr2", "label": "沉淀输出"}
+      ]
+    },
+    "prompt": "把6周大模型产品与Agent学习路径做成3D时间轴计划，突出Agent和Eval两个核心重点。",
+    "checks": ["schedule_mode", "six_week_timeline", "morandi_offline_webgl"]
+  },
+  {
+    "id": "TC15",
+    "category": "security_sandbox",
+    "expected_mode": "structure",
+    "title": "安全防注入与零外部CDN离线门禁测试",
+    "input_type": "custom_blueprint",
+    "blueprint": {
+      "title": "XSS转义测试 <script>alert(1)</script>",
+      "doc_type": "安全测试",
+      "workspace_mode": "structure",
+      "layers": [{"id": "L0", "name": "安全层"}],
+      "nodes": [
+        {"id": "sec1", "title": "节点含<img src=x onerror=alert(1)>字符", "summary": "必须被安全转义且无外链CDN", "layer": 0, "order": 1, "weight": 4}
+      ],
+      "links": []
+    },
+    "prompt": "测试标题和节点内容包含HTML特殊字符时的转义安全性与零外链离线编译。",
+    "checks": ["xss_safe_escape", "morandi_offline_webgl"]
+  }
+]

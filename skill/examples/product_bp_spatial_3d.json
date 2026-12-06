@@ -1,0 +1,254 @@
+{
+  "title": "AI 空间文档工作台 · 0-1 商业计划与落地架构",
+  "subtitle": "定性商业计划与跨模块阻塞风险追踪",
+  "doc_type": "商业计划 / PRD",
+  "workspace_mode": "structure",
+  "theme": "light",
+  "layers": [
+    {
+      "id": "L0",
+      "name": "商业北极星",
+      "desc": "阶段性核心战略目标",
+      "color": "#2563eb"
+    },
+    {
+      "id": "L1",
+      "name": "三大战略支柱",
+      "desc": "非对称权重的业务推进主线（注意：3支柱而非机械4格）",
+      "color": "#0d9488"
+    },
+    {
+      "id": "L2",
+      "name": "关键交付与风险项",
+      "desc": "具体执行任务、验证门槛与跨模块阻塞风险",
+      "color": "#d97706"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "north_star",
+      "title": "完成 100 名付费种子用户的 PMF 闭环",
+      "summary": "聚焦研究型知识工作者与咨询/产品团队，验证高留存核心场景",
+      "layer": 0,
+      "order": 1,
+      "weight": 5,
+      "status": "核心定锚",
+      "metric": "目标：周留存 >= 42%",
+      "source_ref": "BP 第1节 · 执行摘要",
+      "points": [
+        "拒绝泛泛的“万能聊天壳”，死磕长文档空间重构这一不可替代场景",
+        "在 90 天内通过开源 Skill + 托管工作台跑通自然增长与付费验证"
+      ]
+    },
+    {
+      "id": "p1",
+      "title": "01 核心痛点与 PMF 验证",
+      "summary": "验证用户为何愿意从 2D 脑图/PPT 迁移到 3D 结构工作台",
+      "layer": 1,
+      "order": 1,
+      "weight": 5,
+      "status": "最高优先级",
+      "metric": "20家深访 + 3类高频文档",
+      "source_ref": "BP 第2节 · 市场与PMF",
+      "points": [
+        "锁定学位论文、商业计划书、复杂 PRD 三类强层级文档",
+        "量化指标：用户导出修改后大纲的比例（反映真用而非猎奇）"
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "02 文档解析与评测壁垒",
+      "summary": "多格式文件零丢失解析 + 结构抽取准确率自动化评测",
+      "layer": 1,
+      "order": 2,
+      "weight": 4,
+      "status": "进行中",
+      "metric": "PDF/Word/PPT/Excel全覆盖",
+      "source_ref": "PRD 第3节 · 系统架构",
+      "points": [
+        "确保不同结构文档生成非对称、贴合原逻辑的层级图谱",
+        "建立 30 份真实文档黄金评测集，防止模型偷懒输出机械四宫格"
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "03 开源冷启动与商业定价",
+      "summary": "开源 Agent Skill 获客 → 团队协作与导出专业版转化",
+      "layer": 1,
+      "order": 3,
+      "weight": 3,
+      "status": "待深化",
+      "metric": "Free Skill + Pro $19/月",
+      "source_ref": "BP 第5节 · 商业模式",
+      "points": [
+        "个人单机 Skill 永久免费开源，建立开发者与科研社区口碑",
+        "付费点放在多人评审批注、历史版本 Diff 与一键同步飞书/Notion"
+      ]
+    },
+    {
+      "id": "d1",
+      "title": "20位种子用户可用性实测",
+      "summary": "拿用户真实论文与 BP 现场盲测，收集结构吐槽与留存反馈",
+      "layer": 2,
+      "order": 1,
+      "weight": 4,
+      "status": "进行中",
+      "metric": "本周完成首批 8 人",
+      "points": [
+        "核心观察：用户第一次打开 3D 视图能否 10 秒内看懂自己文档的骨架",
+        "记录最常点击的编辑动作（改权重/拖节点/连依赖/导大纲）"
+      ]
+    },
+    {
+      "id": "d2",
+      "title": "全办公格式离线解析管线",
+      "summary": "零依赖解析 PDF / Word / PPT / Excel / CSV 并保留章节信号",
+      "layer": 2,
+      "order": 2,
+      "weight": 4,
+      "status": "已验证",
+      "metric": "4/4 真实文件秒级通过",
+      "points": [
+        "已解决 Excel inlineStr 与多 Sheet 截断问题",
+        "下一步增加 PDF 标题层级自动识别以提升大模型拆解精度"
+      ]
+    },
+    {
+      "id": "d3",
+      "title": "Badcase 评测集与结构门禁",
+      "summary": "自动拦截机械对称输出、幻觉数字与断链孤岛节点",
+      "layer": 2,
+      "order": 3,
+      "weight": 4,
+      "status": "进行中",
+      "metric": "结构合规率目标 >= 95%",
+      "points": [
+        "检测标准：非对称权重分布、跨层连线覆盖率、零外部 CDN",
+        "每次 Prompt 调整自动跑回归，杜绝“改好一处崩三处”"
+      ]
+    },
+    {
+      "id": "d4",
+      "title": "长文档截断与幻觉风险",
+      "summary": "超 3 万字论文直接塞入单轮上下文易丢失后半段实证结论",
+      "layer": 2,
+      "order": 4,
+      "weight": 5,
+      "status": "关键风险",
+      "metric": "P0 阻塞项",
+      "source_ref": "PRD 第4节 · 风险评估表",
+      "points": [
+        "直接威胁 PMF 信任度：一旦论文核心发现抽错，用户立刻流失",
+        "解法：先按章节分段摘要提取骨架，再做全局依赖归并"
+      ]
+    },
+    {
+      "id": "d5",
+      "title": "GitHub Skill 开源演示包",
+      "summary": "一键安装 SKILL.md + 30 秒动图演示论文转 3D 结构全过程",
+      "layer": 2,
+      "order": 5,
+      "weight": 3,
+      "status": "待深化",
+      "metric": "首月目标 300+ Stars",
+      "points": [
+        "在小红书/即刻/GitHub 展示真实硕士论文 3D 拆解对比 2D 脑图",
+        "内置零 Key 离线体验包，降低访客试用摩擦"
+      ]
+    },
+    {
+      "id": "d6",
+      "title": "团队协作与双向同步方案",
+      "summary": "支持在 3D 节点上挂接评审批注并一键导出 Markdown/飞书",
+      "layer": 2,
+      "order": 6,
+      "weight": 2,
+      "status": "待深化",
+      "metric": "Pro 版核心付费钩子",
+      "points": [
+        "现已支持本地实时编辑与一键导出结构化 Markdown/JSON",
+        "V2 接入飞书文档/Notion 双向回写"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "d1",
+      "to": "p1",
+      "label": "一线实证反馈",
+      "kind": "support"
+    },
+    {
+      "from": "d2",
+      "to": "p2",
+      "label": "数据输入底座",
+      "kind": "support"
+    },
+    {
+      "from": "d3",
+      "to": "p2",
+      "label": "质量回归门禁",
+      "kind": "support"
+    },
+    {
+      "from": "d4",
+      "to": "p1",
+      "label": "威胁信任与留存",
+      "kind": "risk"
+    },
+    {
+      "from": "d4",
+      "to": "p2",
+      "label": "需分段解析解决",
+      "kind": "risk"
+    },
+    {
+      "from": "d4",
+      "to": "p3",
+      "label": "拉低付费转化",
+      "kind": "risk"
+    },
+    {
+      "from": "d5",
+      "to": "p3",
+      "label": "开源自然获客",
+      "kind": "support"
+    },
+    {
+      "from": "d6",
+      "to": "p3",
+      "label": "付费转化锚点",
+      "kind": "support"
+    },
+    {
+      "from": "p1",
+      "to": "p2",
+      "label": "定义评测标准",
+      "kind": "support"
+    },
+    {
+      "from": "p2",
+      "to": "p3",
+      "label": "支撑产品壁垒",
+      "kind": "support"
+    },
+    {
+      "from": "p1",
+      "to": "north_star",
+      "label": "验证留存假设",
+      "kind": "support"
+    },
+    {
+      "from": "p2",
+      "to": "north_star",
+      "label": "保障交付下限",
+      "kind": "support"
+    },
+    {
+      "from": "p3",
+      "to": "north_star",
+      "label": "实现商业闭环",
+      "kind": "support"
+    }
+  ]
+}

@@ -1,0 +1,310 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MorphUI Spatial Blueprint",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "subtitle": {
+      "type": "string"
+    },
+    "doc_type": {
+      "type": "string"
+    },
+    "workspace_mode": {
+      "type": "string",
+      "enum": [
+        "structure",
+        "schedule"
+      ]
+    },
+    "theme": {
+      "type": "string",
+      "enum": [
+        "light",
+        "dark",
+        "clueboard"
+      ]
+    },
+    "timeline_labels": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "layers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "desc": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 12
+    },
+    "models": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "desc": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string"
+          },
+          "timeline_labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "show_axis": {
+            "type": "boolean"
+          },
+          "yaw": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "posX": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "posZ": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "maxItems": 8
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "metric": {
+            "type": "string"
+          },
+          "due": {
+            "type": "string"
+          },
+          "source_ref": {
+            "type": "string"
+          },
+          "source_quote": {
+            "type": "string"
+          },
+          "source_kind": {
+            "type": "string",
+            "enum": [
+              "explicit",
+              "inferred",
+              "unverified"
+            ]
+          },
+          "layer": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "model": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "order": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "weight": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "pinned": {
+            "type": "boolean"
+          },
+          "x": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "z": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "layer",
+          "order",
+          "weight"
+        ],
+        "if": {
+          "properties": {
+            "source_kind": {
+              "const": "explicit"
+            }
+          },
+          "required": [
+            "source_kind"
+          ]
+        },
+        "then": {
+          "required": [
+            "source_ref",
+            "source_quote"
+          ],
+          "properties": {
+            "source_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source_quote": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "support",
+              "risk",
+              "verified",
+              "hypothesis"
+            ]
+          },
+          "source_ref": {
+            "type": "string"
+          },
+          "source_quote": {
+            "type": "string"
+          },
+          "source_kind": {
+            "type": "string",
+            "enum": [
+              "explicit",
+              "inferred",
+              "unverified"
+            ]
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "if": {
+          "properties": {
+            "source_kind": {
+              "const": "explicit"
+            }
+          },
+          "required": [
+            "source_kind"
+          ]
+        },
+        "then": {
+          "required": [
+            "source_ref",
+            "source_quote"
+          ],
+          "properties": {
+            "source_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source_quote": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "title",
+    "workspace_mode",
+    "layers",
+    "nodes",
+    "links"
+  ]
+}

@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>MorphUI Spatial · 3D 空间结构化工作台</title>
+<style>
+  :root {
+    --bg: #f2efe9;
+    --panel: #faf8f4;
+    --border: #e3ddd4;
+    --text: #2e2c2a;
+    --sub: #5c5852;
+    --muted: #847e76;
+    --accent: #6b8199;
+    --accent-soft: #eef2f5;
+    --ok: #5f8676;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%; width: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .layout {
+    display: grid; grid-template-columns: 330px 1fr;
+    height: 100vh; width: 100vw;
+  }
+  .sidebar {
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    overflow-y: auto;
+    padding: 16px;
+    gap: 14px;
+  }
+  .logo-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .logo-title {
+    font-size: 16px; font-weight: 800; letter-spacing: -0.01em;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .logo-badge {
+    font-size: 10px; font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); padding: 2px 7px; border-radius: 99px;
+  }
+  .logo-desc {
+    font-size: 12px; color: var(--sub); line-height: 1.48; margin-top: 4px;
+  }
+  .sec-label {
+    font-size: 11px; font-weight: 700; color: var(--muted);
+    letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 6px;
+  }
+  .preset-list { display: flex; flex-direction: column; gap: 7px; }
+  .preset-card {
+    border: 1px solid var(--border); background: #fff;
+    border-radius: 11px; padding: 10px 12px;
+    cursor: pointer; text-align: left;
+    transition: all 0.15s;
+  }
+  .preset-card:hover { border-color: #93c5fd; background: #fafcff; }
+  .preset-card.active {
+    border-color: var(--accent); background: var(--accent-soft);
+    box-shadow: 0 2px 10px rgba(37, 99, 235, 0.10);
+  }
+  .preset-card .pt { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+  .preset-card .ps { font-size: 11px; color: var(--sub); line-height: 1.4; }
+
+  .upload-box {
+    border: 1.5px dashed #cbd5e1; border-radius: 11px;
+    padding: 11px 12px; background: #f8fafc;
+    display: flex; flex-direction: column; gap: 6px;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .upload-box:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .upload-box strong { font-size: 12px; color: var(--text); }
+  .upload-box span { font-size: 11px; color: var(--muted); line-height: 1.4; }
+  .file-status {
+    font-size: 11px; color: var(--ok); font-weight: 600; display: none;
+  }
+
+  textarea {
+    width: 100%; min-height: 112px; resize: vertical;
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 9px 11px; font-size: 12px; line-height: 1.5;
+    font-family: inherit; color: var(--text); outline: none;
+  }
+  textarea:focus { border-color: var(--accent); }
+
+  .btn-main {
+    width: 100%; border: none; border-radius: 10px;
+    background: var(--accent); color: #fff;
+    font-size: 13px; font-weight: 700; padding: 10px 14px;
+    cursor: pointer; transition: opacity 0.15s;
+  }
+  .btn-main:hover { opacity: 0.92; }
+  .btn-main:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .refine-row {
+    display: flex; gap: 6px;
+  }
+  .refine-row input {
+    flex: 1; border: 1px solid var(--border); border-radius: 8px;
+    padding: 7px 10px; font-size: 12px; outline: none;
+  }
+  .refine-row input:focus { border-color: var(--accent); }
+  .btn-sub {
+    border: 1px solid var(--border); background: #fff; color: var(--text);
+    border-radius: 8px; padding: 7px 11px; font-size: 12px; font-weight: 600;
+    cursor: pointer; white-space: nowrap;
+  }
+  .btn-sub:hover { background: #f1f5f9; }
+
+  .status-msg {
+    font-size: 11.5px; color: var(--sub); line-height: 1.45;
+    padding: 8px 10px; border-radius: 8px; background: #f1f5f9;
+    display: none;
+  }
+  .status-msg.err { background: #fef2f2; color: #b91c1c; }
+
+  /* Right Stage */
+  .stage {
+    display: flex; flex-direction: column; height: 100vh; overflow: hidden;
+  }
+  .stage-bar {
+    height: 46px; background: var(--panel); border-bottom: 1px solid var(--border);
+    padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .stage-meta {
+    display: flex; align-items: center; gap: 10px; font-size: 12.5px; font-weight: 700; color: var(--text);
+    overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  }
+  .stage-pill {
+    font-size: 11px; font-weight: 600; color: var(--muted);
+    background: #f1f5f9; padding: 3px 9px; border-radius: 99px;
+  }
+  .stage-actions { display: flex; align-items: center; gap: 7px; }
+  iframe#preview-frame {
+    flex: 1; width: 100%; border: none; background: #f3f5f9;
+  }
+  #source-chunks { margin: 8px 0; font-size: 12px; }
+  #source-chunks summary { cursor: pointer; }
+  #source-chunk-select { width: 100%; padding: 6px; margin: 7px 0; }
+  #source-chunk-preview { max-height: 140px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; padding: 6px; }
+  .api-note {
+    font-size: 11px; color: var(--muted); line-height: 1.45;
+    padding-top: 8px; border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div>
+      <div class="logo-row">
+        <div class="logo-title">MorphUI Spatial</div>
+        <span class="logo-badge">3D 结构工作台</span>
+      </div>
+      <div class="logo-desc">
+        把论文、商业计划书、PRD 或复杂任务转化为<strong>非对称、按层级与权重排布、可拖拽编辑与依赖透视</strong>的 3D 建筑结构空间。
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-label">内置真实示范（零 Key 可直接交互编辑）</div>
+      <div class="preset-list" id="preset-list"></div>
+    </div>
+
+    <div>
+      <div class="sec-label">导入你自己的办公文件</div>
+      <label class="upload-box" for="file-input">
+        <strong>📂 上传 PDF / Word / PPT / Excel / CSV</strong>
+        <span>自动解析正文与表格结构，填入下方输入框</span>
+        <span class="file-status" id="file-status"></span>
+      </label>
+      <input type="file" id="file-input" accept=".pdf,.docx,.pptx,.xlsx,.csv,.tsv,.md,.txt,.json" style="display:none" />
+    </div>
+
+    <div>
+      <div class="sec-label">文档内容或结构拆解需求</div>
+      <details id="source-chunks" hidden>
+        <summary>查看带出处的全文分块</summary>
+        <select id="source-chunk-select" aria-label="原文分块"></select>
+        <pre id="source-chunk-preview"></pre>
+        <button type="button" class="btn-sub" id="source-chunk-add">加入生成输入</button>
+      </details>
+      <textarea id="prompt-input" placeholder="粘贴论文摘要/章节、商业计划书要点或任务清单，或直接上传上方文件..."></textarea>
+    </div>
+
+    <button class="btn-main" id="btn-generate">✨ 生成 3D 空间结构</button>
+
+    <div>
+      <div class="sec-label">AI 一句话结构调整（需配置 Key）</div>
+      <div class="refine-row">
+        <input type="text" id="refine-input" placeholder="如：把风险节点权重提到5并连到顶层" />
+        <button class="btn-sub" id="btn-refine">调整</button>
+      </div>
+    </div>
+
+    <div class="status-msg" id="status-msg"></div>
+
+    <div class="api-note" id="api-note">正在检查模型连接状态...</div>
+  </aside>
+
+  <main class="stage">
+    <div class="stage-bar">
+      <div class="stage-meta">
+        <span id="stage-title">加载中...</span>
+        <span class="stage-pill" id="stage-stats">3D 交互空间</span>
+      </div>
+      <div class="stage-actions">
+        <button class="btn-sub" id="btn-open-fullscreen">⛶ 新标签全屏打开</button>
+        <button class="btn-sub" id="btn-download-html">↓ 保存离线 HTML</button>
+      </div>
+    </div>
+    <iframe id="preview-frame" sandbox="allow-scripts allow-downloads allow-modals"></iframe>
+  </main>
+</div>
+
+<script>
+(function() {
+  const sessionId = "s_" + Math.random().toString(36).slice(2, 10);
+  let presets = [];
+  let frameVersion = 0;
+  let hasBoard = false;
+  let snapshotId = 0;
+  let sourceChunks = [];
+  let fileSelection = 0;
+  let currentTitle = "3D 空间结构";
+
+  const presetList = document.getElementById("preset-list");
+  const promptInput = document.getElementById("prompt-input");
+  const frame = document.getElementById("preview-frame");
+  const statusMsg = document.getElementById("status-msg");
+
+  function showStatus(msg, isErr) {
+    statusMsg.textContent = msg;
+    statusMsg.className = "status-msg" + (isErr ? " err" : "");
+    statusMsg.style.display = msg ? "block" : "none";
+  }
+
+  function renderInFrame(html, bp, title) {
+    frameVersion += 1;
+    hasBoard = true;
+    currentTitle = title || (bp && bp.title) || "3D 空间结构";
+    document.getElementById("stage-title").textContent = currentTitle;
+    if (bp && bp.nodes) {
+      document.getElementById("stage-stats").textContent =
+        `${(bp.layers || []).length} 层 · ${bp.nodes.length} 节点 · ${(bp.links || []).length} 依赖连线`;
+    }
+    frame.srcdoc = html;
+  }
+
+  function snapshot() {
+    if (!hasBoard) return Promise.reject(new Error("请先打开一个工作台"));
+    const revision = frameVersion;
+    const requestId = ++snapshotId;
+    return new Promise((resolve, reject) => {
+      function finish() {
+        clearTimeout(timer);
+        window.removeEventListener("message", receive);
+      }
+      function receive(event) {
+        if (event.source !== frame.contentWindow || event.origin !== "null" ||
+            event.data?.type !== "morph:snapshot" || event.data.requestId !== requestId) return;
+        finish();
+        if (revision !== frameVersion) reject(new Error("工作台已经切换，请重试"));
+        else resolve({ blueprint: event.data.blueprint, view: event.data.view });
+      }
+      const timer = setTimeout(() => {
+        finish();
+        reject(new Error("工作台还未就绪，请稍后重试"));
+      }, 2500);
+      window.addEventListener("message", receive);
+      // The preview is intentionally sandboxed into an opaque origin.
+      frame.contentWindow.postMessage({ type: "morph:snapshot-request", requestId }, "*");
+    });
+  }
+
+  async function postJSON(path, body) {
+    const response = await fetch(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "请求失败");
+    return data;
+  }
+
+  function selectPreset(p) {
+    document.querySelectorAll(".preset-card").forEach(c => {
+      c.classList.toggle("active", c.dataset.id === p.id);
+    });
+    promptInput.value = p.prompt || "";
+    renderInFrame(p.html, p.blueprint, p.title);
+    fetch("/api/track", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ session_id: sessionId, event_type: "preset_click", preset_id: p.id }),
+    }).catch(() => {});
+  }
+
+  async function init() {
+    const resp = await fetch("/api/presets");
+    const data = await resp.json();
+    presets = data.presets || [];
+    document.getElementById("api-note").textContent = data.llm_configured
+      ? "已连接 " + data.model + "。点击生成时，输入框内容将发送到配置的模型服务。"
+      : "当前可离线体验示例。使用网页生成自己的工作台前，请在 .env 配置 LLM_API_KEY。";
+    presetList.innerHTML = "";
+    presets.forEach(p => {
+      const btn = document.createElement("button");
+      btn.className = "preset-card";
+      btn.dataset.id = p.id;
+      btn.innerHTML = '<div class="pt"></div><div class="ps"></div>';
+      btn.firstElementChild.textContent = p.title;
+      btn.lastElementChild.textContent = p.subtitle;
+      btn.addEventListener("click", () => selectPreset(p));
+      presetList.appendChild(btn);
+    });
+
+    if (presets.length) selectPreset(presets[0]);
+  }
+
+  const chunkPanel = document.getElementById("source-chunks");
+  const chunkSelect = document.getElementById("source-chunk-select");
+  const chunkPreview = document.getElementById("source-chunk-preview");
+
+  function refreshChunk() {
+    chunkPreview.textContent = sourceChunks[chunkSelect.value]?.text || "";
+  }
+
+  function showChunks(chunks) {
+    sourceChunks = chunks || [];
+    chunkPanel.hidden = !sourceChunks.length;
+    chunkPanel.open = false;
+    chunkSelect.replaceChildren(...sourceChunks.map((chunk, index) =>
+      new Option(chunk.ref + " · 分块 " + chunk.part, String(index))));
+    refreshChunk();
+  }
+
+  chunkSelect.addEventListener("change", refreshChunk);
+  document.getElementById("source-chunk-add").addEventListener("click", () => {
+    const chunk = sourceChunks[chunkSelect.value];
+    if (!chunk) return;
+    const excerpt = "[" + chunk.ref + "]" + String.fromCharCode(10) + chunk.text;
+    if (!promptInput.value.includes(excerpt)) {
+      promptInput.value += String.fromCharCode(10, 10) + excerpt;
+    }
+    showStatus("已加入 " + chunk.ref + " 的原文分块", false);
+  });
+
+  function readBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.addEventListener("load", () => resolve(reader.result.split(",", 2)[1]));
+      reader.addEventListener("error", () => reject(new Error("无法读取文件")));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  document.getElementById("file-input").addEventListener("change", async e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const selection = ++fileSelection;
+    const fsEl = document.getElementById("file-status");
+    fsEl.style.display = "block";
+    fsEl.textContent = "正在解析 " + file.name + "…";
+    showChunks([]);
+    try {
+      const res = await postJSON("/api/parse_file", {
+        session_id: sessionId, filename: file.name, content_base64: await readBase64(file),
+      });
+      if (selection !== fileSelection) return;
+      if (res.status !== "ok" || !res.summary?.trim()) throw new Error(res.message || "文件没有可读取内容");
+      promptInput.value = "【上传文件：" + file.name + "】" + String.fromCharCode(10) + res.summary;
+      if (res.truncated) {
+        showChunks(res.chunks);
+        fsEl.textContent = "已读取 " + file.name + "。输入框是抽样预览，可从全文分块补充证据。";
+      } else {
+        fsEl.textContent = "已读取 " + file.name;
+      }
+      showStatus((res.warnings || []).join(" "), false);
+    } catch (err) {
+      if (selection !== fileSelection) return;
+      fsEl.textContent = "";
+      showStatus("文件解析失败 · " + err.message, true);
+    }
+  });
+
+  // Generate via LLM
+  document.getElementById("btn-generate").addEventListener("click", async () => {
+    const text = promptInput.value.trim();
+    if (!text) return showStatus("请先上传文档或输入需要拆解的内容。", true);
+    const btn = document.getElementById("btn-generate");
+    btn.disabled = true;
+    btn.textContent = "⏳ 正在抽取非对称 3D 结构...";
+    showStatus("正在分析文档层级、行文顺序、重要权重与依赖连线...", false);
+    try {
+      const resp = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ session_id: sessionId, prompt: text }),
+      });
+      const res = await resp.json();
+      if (!resp.ok) throw new Error(res.error || "生成失败");
+      renderInFrame(res.html, res.blueprint, res.blueprint && res.blueprint.title);
+      showStatus(`✅ 生成完成（耗时 ${(res.latency_ms / 1000).toFixed(1)}s），已编译为可拖拽 3D 工作台。`, false);
+    } catch (err) {
+      showStatus(err.message, true);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "✨ 生成 3D 空间结构";
+    }
+  });
+
+  document.getElementById("btn-refine").addEventListener("click", async event => {
+    const input = document.getElementById("refine-input");
+    const instruction = input.value.trim();
+    if (!instruction) return;
+    const button = event.currentTarget;
+    button.disabled = true;
+    showStatus("正在按指令修改当前工作台…", false);
+    try {
+      const revision = frameVersion;
+      const live = await snapshot();
+      const res = await postJSON("/api/refine", { session_id: sessionId, instruction, ...live });
+      if (revision !== frameVersion || JSON.stringify((await snapshot()).blueprint) !== JSON.stringify(live.blueprint)) {
+        throw new Error("等待期间工作台有新的编辑，请基于当前内容重试");
+      }
+      renderInFrame(res.html, res.blueprint, res.blueprint?.title);
+      input.value = "";
+      showStatus("已更新工作台。", false);
+    } catch (err) {
+      showStatus(err.message, true);
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  async function compileCurrent() {
+    const live = await snapshot();
+    const { html } = await postJSON("/api/render_blueprint", live);
+    return URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+  }
+
+  document.getElementById("btn-open-fullscreen").addEventListener("click", async () => {
+    if (!hasBoard) return showStatus("请先打开一个工作台", true);
+    const popup = window.open("about:blank", "_blank");
+    if (!popup) return showStatus("浏览器拦截了新标签页", true);
+    popup.opener = null;
+    try {
+      const url = await compileCurrent();
+      popup.location.replace(url);
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    } catch (err) {
+      popup.close();
+      showStatus(err.message, true);
+    }
+  });
+
+  document.getElementById("btn-download-html").addEventListener("click", async event => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      const url = await compileCurrent();
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = (currentTitle.replace(/[^一-龥a-zA-Z0-9_-]/g, "_").slice(0, 40) || "morphui") + ".html";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      showStatus("已导出包含当前编辑的离线 HTML。", false);
+    } catch (err) {
+      showStatus("导出失败 · " + err.message, true);
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  init().catch(error => showStatus("工作台加载失败 · " + error.message, true));
+})();
+</script>
+</body>
+</html>

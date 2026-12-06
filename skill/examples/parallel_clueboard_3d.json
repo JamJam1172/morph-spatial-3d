@@ -1,0 +1,277 @@
+{
+  "title": "三主线并行 · 3D FBI 线索板（论文 × 开源 × 求职）",
+  "subtitle": "3 座独立并排 3D 模型塔 + 跨塔红/蓝/绿/虚线 FBI 线索联动（点塔顶标牌可单独锁中心旋转）",
+  "doc_type": "多模型线索板",
+  "workspace_mode": "schedule",
+  "theme": "clueboard",
+  "models": [
+    {
+      "id": "M1",
+      "name": "🎓 硕士毕业论文",
+      "desc": "学术实证与答辩主线",
+      "color": "#6B8199",
+      "show_axis": true,
+      "timeline_labels": [
+        "12月8日",
+        "12月15日",
+        "12月22日"
+      ]
+    },
+    {
+      "id": "M2",
+      "name": "🚀 MorphUI 开源项目",
+      "desc": "核心技术与作品集主线",
+      "color": "#6F8F83",
+      "show_axis": true,
+      "timeline_labels": [
+        "12月6日",
+        "12月10日",
+        "12月14日"
+      ]
+    },
+    {
+      "id": "M3",
+      "name": "💼 春季 AI 实习求职",
+      "desc": "投递、面试与 Offer 主线",
+      "color": "#B07D7E",
+      "show_axis": true,
+      "timeline_labels": [
+        "12月7日",
+        "12月14日",
+        "12月21日"
+      ]
+    }
+  ],
+  "layers": [
+    {
+      "id": "L0",
+      "name": "顶层目标 / 锚点",
+      "desc": "每条主线的最终北极星",
+      "color": "#6B8199"
+    },
+    {
+      "id": "L1",
+      "name": "核心推进模块",
+      "desc": "关键阶段任务与里程碑",
+      "color": "#6F8F83"
+    },
+    {
+      "id": "L2",
+      "name": "底层线索 / 证据",
+      "desc": "具体交付物、数据与灵感",
+      "color": "#B68B6B"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "m1_0",
+      "model": 0,
+      "layer": 0,
+      "order": 1,
+      "weight": 5,
+      "title": "高质量通过硕士论文答辩",
+      "summary": "214城长程 × 16城AI前沿测度与归因",
+      "status": "核心定锚",
+      "metric": "答辩冲刺",
+      "source_ref": "论文主线"
+    },
+    {
+      "id": "m1_1",
+      "model": 0,
+      "layer": 1,
+      "order": 1,
+      "weight": 4,
+      "title": "126格状态编码与格局分解",
+      "summary": "双轨测度 + 马尔科夫 + 基尼分解",
+      "status": "已验证",
+      "metric": "N=1,921",
+      "source_ref": "第3-4章"
+    },
+    {
+      "id": "m1_2",
+      "model": 0,
+      "layer": 1,
+      "order": 2,
+      "weight": 4,
+      "title": "驱动归因与四类城市政策",
+      "summary": "OPGD + GTWR 空间异质性与对策",
+      "status": "进行中",
+      "metric": "4类靶向方案",
+      "source_ref": "第5-6章"
+    },
+    {
+      "id": "m1_3",
+      "model": 0,
+      "layer": 2,
+      "order": 1,
+      "weight": 5,
+      "pinned": true,
+      "title": "核心实证：科教高产组错配",
+      "summary": "D1创新0.76 vs D4生态0.38 结构梗阻",
+      "status": "关键发现",
+      "metric": "0.76 vs 0.38",
+      "source_ref": "试算手册§2.4"
+    },
+    {
+      "id": "m2_0",
+      "model": 1,
+      "layer": 0,
+      "order": 1,
+      "weight": 5,
+      "title": "MorphUI Spatial 3D 开源上线",
+      "summary": "打造 AI PM 差异化代表作与社区口碑",
+      "status": "核心定锚",
+      "metric": "GitHub + Pages",
+      "source_ref": "开源主线"
+    },
+    {
+      "id": "m2_1",
+      "model": 1,
+      "layer": 1,
+      "order": 1,
+      "weight": 4,
+      "title": "莫兰迪多模型 3D 引擎",
+      "summary": "零外链离线 Three.js + FBI 线索板",
+      "status": "已完成",
+      "metric": "60fps 零卡顿",
+      "source_ref": "render_morph.py"
+    },
+    {
+      "id": "m2_2",
+      "model": 1,
+      "layer": 1,
+      "order": 2,
+      "weight": 4,
+      "title": "15题自动化评测与A/B报告",
+      "summary": "量化证明 Skill 相对裸模型的稳定性优势",
+      "status": "已验证",
+      "metric": "15/15 PASS",
+      "source_ref": "eval/"
+    },
+    {
+      "id": "m2_3",
+      "model": 1,
+      "layer": 2,
+      "order": 1,
+      "weight": 5,
+      "pinned": true,
+      "title": "GitHub Pages 免安装演示页",
+      "summary": "面试官点开网址即可 360° 拖拽试玩",
+      "status": "关键抓手",
+      "metric": "0安装成本",
+      "source_ref": "docs/index.html"
+    },
+    {
+      "id": "m3_0",
+      "model": 2,
+      "layer": 0,
+      "order": 1,
+      "weight": 5,
+      "pinned": true,
+      "title": "斩获头部大厂 AI PM 实习 Offer",
+      "summary": "字节 / 小红书 / 美团 / 月之暗面",
+      "status": "最高目标",
+      "metric": "随时到岗",
+      "source_ref": "求职主线"
+    },
+    {
+      "id": "m3_1",
+      "model": 2,
+      "layer": 1,
+      "order": 1,
+      "weight": 4,
+      "title": "首批 15 家精准内推投递",
+      "summary": "双版本一页简历 + 脱敏飞书作品集",
+      "status": "进行中",
+      "metric": "Week 2",
+      "source_ref": "投递清单"
+    },
+    {
+      "id": "m3_2",
+      "model": 2,
+      "layer": 1,
+      "order": 2,
+      "weight": 5,
+      "pinned": true,
+      "title": "一二面深度案例与现场演示",
+      "summary": "Badcase 评测 + 现场演示 3D 线索板",
+      "status": "紧急卡点",
+      "metric": "Week 3",
+      "source_ref": "面试题库"
+    },
+    {
+      "id": "m3_3",
+      "model": 2,
+      "layer": 2,
+      "order": 1,
+      "weight": 3,
+      "title": "面试追问反哺 V2 迭代灵感",
+      "summary": "把面试官对团队协作/AI评测的追问沉淀为新特性",
+      "status": "待验证",
+      "metric": "正向飞轮",
+      "source_ref": "面试复盘"
+    }
+  ],
+  "links": [
+    {
+      "from": "m1_3",
+      "to": "m1_1",
+      "label": "实证发现",
+      "kind": "support"
+    },
+    {
+      "from": "m1_3",
+      "to": "m1_2",
+      "label": "障碍归因",
+      "kind": "risk"
+    },
+    {
+      "from": "m1_1",
+      "to": "m1_0",
+      "label": "测度底座",
+      "kind": "verified"
+    },
+    {
+      "from": "m1_2",
+      "to": "m1_0",
+      "label": "对策收束",
+      "kind": "support"
+    },
+    {
+      "from": "m2_1",
+      "to": "m2_0",
+      "label": "核心引擎",
+      "kind": "verified"
+    },
+    {
+      "from": "m2_2",
+      "to": "m2_0",
+      "label": "评测背书",
+      "kind": "verified"
+    },
+    {
+      "from": "m2_3",
+      "to": "m2_0",
+      "label": "在线演示",
+      "kind": "support"
+    },
+    {
+      "from": "m3_1",
+      "to": "m3_2",
+      "label": "触发约面",
+      "kind": "support"
+    },
+    {
+      "from": "m3_2",
+      "to": "m3_0",
+      "label": "决定录用",
+      "kind": "risk"
+    },
+    {
+      "from": "m3_3",
+      "to": "m3_2",
+      "label": "复盘加分",
+      "kind": "hypothesis"
+    }
+  ]
+}

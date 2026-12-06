@@ -1,0 +1,283 @@
+{
+  "title": "春季 AI 产品实习冲刺 & 开源项目 4 周工作计划",
+  "subtitle": "Y轴按紧急度分层（P0/P1/P2）× X轴按时间周次推进（Week 1→Week 4）",
+  "doc_type": "工作计划",
+  "workspace_mode": "schedule",
+  "timeline_labels": [
+    "第1周 · 筑基",
+    "第2周 · 投递",
+    "第3周 · 面试",
+    "第4周 · 收官"
+  ],
+  "theme": "light",
+  "layers": [
+    {
+      "id": "P0",
+      "name": "紧急必保（红线里程碑）",
+      "desc": "直接决定结果的核心交付，延期即全局阻塞",
+      "color": "#B07D7E"
+    },
+    {
+      "id": "P1",
+      "name": "重要推进（加分壁垒）",
+      "desc": "拉开竞争差距的作品集与评测硬核产出",
+      "color": "#6B8199"
+    },
+    {
+      "id": "P2",
+      "name": "常规维护（节奏保障）",
+      "desc": "日常复盘、信息同步与低摩擦习惯任务",
+      "color": "#6F8F83"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "w_p0_1",
+      "title": "AI PM / 策略双版本简历定稿",
+      "summary": "压缩至精准一页，突出开源 Agent 与评测量化成果",
+      "layer": 0,
+      "order": 1,
+      "weight": 5,
+      "status": "已完成",
+      "metric": "Week 1 · 周三截止",
+      "source_ref": "求职主线 · 个人主责",
+      "points": [
+        "对齐字节/小红书/美团/月之暗面核心JD关键词",
+        "同步导出 PDF 与可复制文本版"
+      ]
+    },
+    {
+      "id": "w_p0_2",
+      "title": "首批 15 家目标大厂精准投递",
+      "summary": "依托内推通道完成第一梯队 AI 产品与评测岗投递",
+      "layer": 0,
+      "order": 2,
+      "weight": 5,
+      "pinned": true,
+      "status": "进行中",
+      "metric": "Week 2 · 周二截止",
+      "source_ref": "投递追踪表",
+      "points": [
+        "按 9 大岗位分类匹配对应简历与作品集链接",
+        "每投出 1 家记录内推人与跟进节点"
+      ]
+    },
+    {
+      "id": "w_p0_3",
+      "title": "一面 / 二面案例深挖与模拟答辩",
+      "summary": "针对模型评测 Badcase、A/B 实验与业务增长指标做高压演练",
+      "layer": 0,
+      "order": 3,
+      "weight": 5,
+      "pinned": true,
+      "status": "紧急卡点",
+      "metric": "Week 3 · 全周",
+      "source_ref": "面试题库复盘",
+      "points": [
+        "准备 3 个 STAR 深度项目追问（含失败教训与取舍）",
+        "现场演示 3D 空间工作台与论文评测看板"
+      ]
+    },
+    {
+      "id": "w_p0_4",
+      "title": "Offer 综合评估与入职确认",
+      "summary": "对比业务含金量、转正率与导师匹配度完成最终签约",
+      "layer": 0,
+      "order": 4,
+      "weight": 4,
+      "status": "待开始",
+      "metric": "Week 4 · 周五前",
+      "source_ref": "决策矩阵",
+      "points": [
+        "确认随时到岗时间与远程/线下衔接安排"
+      ]
+    },
+    {
+      "id": "w_p1_1",
+      "title": "MorphUI 3D Skill 评测与开源上线",
+      "summary": "跑完 15 份真实文档评测，发布 GitHub README 与 30s 演示动图",
+      "layer": 1,
+      "order": 1,
+      "weight": 4,
+      "status": "进行中",
+      "metric": "Week 1 · 周日截止",
+      "source_ref": "GitHub 开源仓库",
+      "points": [
+        "完成莫兰迪双模式 3D 工作台与零依赖打包",
+        "附带真实论文与商业计划对比案例"
+      ]
+    },
+    {
+      "id": "w_p1_2",
+      "title": "飞书作品集安全脱敏与链接巡检",
+      "summary": "清理敏感 Key、统一作品集阅读动线与可访问权限",
+      "layer": 1,
+      "order": 2,
+      "weight": 4,
+      "status": "已完成",
+      "metric": "Week 2 · 周一截止",
+      "source_ref": "飞书云文档",
+      "points": [
+        "确保面试官免登录即可直接打开全部核心附件"
+      ]
+    },
+    {
+      "id": "w_p1_2b",
+      "title": "并行：内推人脉触达与简历直推",
+      "summary": "向字节/小红书/月之暗面 8 位学长学姐定向发作品集摘要",
+      "layer": 1,
+      "order": 2,
+      "weight": 4,
+      "status": "进行中",
+      "metric": "Week 2 · 周三前",
+      "source_ref": "校友内推清单",
+      "points": [
+        "每人附带 3 句匹配亮点 + 作品集直达链接"
+      ]
+    },
+    {
+      "id": "w_p1_2c",
+      "title": "并行：AI 模型评测 SQL/指标刷题",
+      "summary": "复盘留存/转化漏斗与大模型 Badcase 归因高频题",
+      "layer": 1,
+      "order": 2,
+      "weight": 3,
+      "status": "进行中",
+      "metric": "Week 2 · 每晚 1h",
+      "source_ref": "评测题库",
+      "points": [
+        "整理 5 道真实 A/B 实验与幻觉评测分析框架"
+      ]
+    },
+    {
+      "id": "w_p1_3",
+      "title": "目标公司产品体验拆解报告（2篇）",
+      "summary": "针对进面概率最高的 2 家 AI 产品写出可执行优化提案",
+      "layer": 1,
+      "order": 3,
+      "weight": 4,
+      "status": "待开始",
+      "metric": "Week 3 · 周四截止",
+      "source_ref": "竞品拆解文件夹",
+      "points": [
+        "用 3D 工作台呈现问题层级与优先级排序，直击面试官"
+      ]
+    },
+    {
+      "id": "w_p2_1",
+      "title": "每日 30 分钟行业资讯与竞品速览",
+      "summary": "追踪 Agent、MCP 与主流大模型更新，沉淀面试谈资",
+      "layer": 2,
+      "order": 1,
+      "weight": 2,
+      "status": "持续中",
+      "metric": "每日 09:00",
+      "source_ref": "日常习惯",
+      "points": [
+        "每周提炼 3 条高质量观点写入复盘笔记"
+      ]
+    },
+    {
+      "id": "w_p2_2",
+      "title": "论文中期数据备份与图表规范整理",
+      "summary": "保持毕业论文试算数据同步更新，不耽误校内进度",
+      "layer": 2,
+      "order": 2,
+      "weight": 3,
+      "status": "持续中",
+      "metric": "Week 2 · 周末",
+      "source_ref": "毕业论文资源包",
+      "points": [
+        "核对 16 城雷达数据与 214 城转移矩阵底稿"
+      ]
+    },
+    {
+      "id": "w_p2_3",
+      "title": "每场面试后 2 小时内结构化复盘",
+      "summary": "记录未答好的追问点并更新到下一轮应答脚本",
+      "layer": 2,
+      "order": 4,
+      "weight": 3,
+      "status": "待开始",
+      "metric": "每场面试后",
+      "source_ref": "复盘日志",
+      "points": [
+        "沉淀高频问题 FAQ，实现越面越稳"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "w_p0_1",
+      "to": "w_p0_2",
+      "label": "简历就绪后投递",
+      "kind": "support"
+    },
+    {
+      "from": "w_p1_1",
+      "to": "w_p0_2",
+      "label": "作品集强支撑",
+      "kind": "support"
+    },
+    {
+      "from": "w_p1_2",
+      "to": "w_p0_2",
+      "label": "权限校验前置",
+      "kind": "support"
+    },
+    {
+      "from": "w_p1_2b",
+      "to": "w_p0_2",
+      "label": "内推直达加速",
+      "kind": "support"
+    },
+    {
+      "from": "w_p1_2c",
+      "to": "w_p0_3",
+      "label": "评测笔面试储备",
+      "kind": "support"
+    },
+    {
+      "from": "w_p0_2",
+      "to": "w_p0_3",
+      "label": "触发面试约面",
+      "kind": "support"
+    },
+    {
+      "from": "w_p1_1",
+      "to": "w_p0_3",
+      "label": "面试现场演示",
+      "kind": "support"
+    },
+    {
+      "from": "w_p1_3",
+      "to": "w_p0_3",
+      "label": "二面杀手锏",
+      "kind": "support"
+    },
+    {
+      "from": "w_p0_3",
+      "to": "w_p0_4",
+      "label": "决定最终Offer",
+      "kind": "risk"
+    },
+    {
+      "from": "w_p0_3",
+      "to": "w_p2_3",
+      "label": "沉淀错题复盘",
+      "kind": "support"
+    },
+    {
+      "from": "w_p2_1",
+      "to": "w_p1_3",
+      "label": "提供行业素材",
+      "kind": "support"
+    },
+    {
+      "from": "w_p2_2",
+      "to": "w_p1_1",
+      "label": "论文数据示范",
+      "kind": "support"
+    }
+  ]
+}
