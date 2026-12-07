@@ -1,0 +1,264 @@
+{
+  "title": "We Can Do It Consulting · 商业计划书 3D 拆解与落地日程",
+  "subtitle": "SBA 官方商业计划范本（8页全文）：左侧拆解商业模式与壁垒，右侧排布 4 阶段落地执行日程",
+  "doc_type": "💼 商业计划 + 日程",
+  "workspace_mode": "structure",
+  "theme": "light",
+  "models": [
+    {
+      "id": "M1",
+      "name": "商业计划核心结构（BP拆解）",
+      "desc": "定位使命 → 市场壁垒 → 服务定价 → 增长与研发",
+      "color": "#6B8199",
+      "show_axis": false
+    },
+    {
+      "id": "M2",
+      "name": "四阶段落地与成长日程",
+      "desc": "按原文档「筹备→冷启→盈利扩编→未来研发」排期（点击底部时间刻度可自定义具体日期）",
+      "color": "#6F8F83",
+      "show_axis": true,
+      "timeline_labels": ["阶段1·筹备合规", "阶段2·冷启获客", "阶段3·盈利扩编", "阶段4·研发扩张"]
+    }
+  ],
+  "layers": [
+    {
+      "id": "L0",
+      "name": "商业定位与顶层目标",
+      "desc": "公司使命、法人主体与筹备就绪里程碑",
+      "color": "#6B8199"
+    },
+    {
+      "id": "L1",
+      "name": "市场客群与核心壁垒",
+      "desc": "目标行业、团队资质、轻资产优势与冷启拓展",
+      "color": "#6F8F83"
+    },
+    {
+      "id": "L2",
+      "name": "服务矩阵与商业定价",
+      "desc": "10项咨询服务、8级时薪报价与盈利扩编动作",
+      "color": "#8E7D95"
+    },
+    {
+      "id": "L3",
+      "name": "增长营销与未来研发",
+      "desc": "获客渠道、销售演进与 R&D 产品护城河",
+      "color": "#B68B6B"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "bp_mission",
+      "title": "核心定位：中小企业办公管理与流程再造咨询",
+      "summary": "We Can Do It Consulting（南卡 S Corp），帮 5–500 人企业提升运营效率、削减行政管理成本",
+      "model": 0,
+      "layer": 0,
+      "order": 1,
+      "weight": 5,
+      "status": "核心定锚",
+      "metric": "S Corp · 3位核心成员",
+      "pinned": true,
+      "source_ref": "第 1–3 页 · Executive Summary & Company Description",
+      "source_kind": "inferred",
+      "points": [
+        "使命：提供高质量咨询服务，助力客户企业繁荣成长",
+        "核心成员：Rebecca Champ（创始人/主咨询师）、Guy Champ（商务经理/销售）、Sophie Roberts（客户经理）",
+        "公司形态：注册于美国南卡罗来纳州 Greenville 的 S Corporation"
+      ]
+    },
+    {
+      "id": "bp_market",
+      "title": "市场与客群：年增 5.1% · 聚焦本地四大行业高管",
+      "summary": "瞄准受官僚流程困扰的企业主/HR/CEO，依托区位优势主攻制造、汽车、医疗与国防四大产业",
+      "model": 0,
+      "layer": 1,
+      "order": 1,
+      "weight": 4,
+      "status": "已确立",
+      "metric": "行业年增速 5.1% · 5–500人企业",
+      "source_ref": "第 2 & 4 页 · Market Research",
+      "source_kind": "inferred",
+      "points": [
+        "行业复苏：2009年曾萎缩 9.1%，当前运营管理咨询预计未来数年年均增长 5.1%",
+        "本地地理红利：紧邻大型医院群、汽车及零部件工厂、以及前空军基地转型而来的航空技术中心国防承包商",
+        "核心痛点：白领高管与技术出身管理者在任务追踪、会议效率、领导力与财务/招聘流程上的瓶颈"
+      ]
+    },
+    {
+      "id": "bp_adv",
+      "title": "竞争壁垒：持证精英 + 虚拟轻资产 + 严格合规",
+      "summary": "100% PMP 持证项目经理与零实体办公重负，兼具高交付标准、低固定成本与快速响应能力",
+      "model": 0,
+      "layer": 1,
+      "order": 2,
+      "weight": 4,
+      "status": "核心优势",
+      "metric": "100% 本科 · 20% 硕士+",
+      "source_ref": "第 4–5 页 · Company Advantages & Regulations",
+      "source_kind": "inferred",
+      "points": [
+        "人才与交付：仅任用 PMP 认证项目经理，全员配备公开演讲培训与专属项目进度汇报机制",
+        "外部协作：与平面设计等外包商深度合作，保证交付文档与品牌视觉专业一致",
+        "虚拟轻资产：无高额办公场地与繁文缛节，显著压缩管理开销、交付更敏捷",
+        "法规合规：满足联邦法规 Title 64（Parts 8753, 4689.62/65/74）及南卡法规 Title 86.7"
+      ]
+    },
+    {
+      "id": "bp_service",
+      "title": "产品矩阵：10 大咨询服务线与知识产权保护",
+      "summary": "覆盖流程再造分析/引导、驻场办公管理、变革与风控等 10 项即刻可售服务，商标与域名已占位",
+      "model": 0,
+      "layer": 2,
+      "order": 1,
+      "weight": 5,
+      "status": "随时可售",
+      "metric": "10 项核心服务 · 商标已注册",
+      "source_ref": "第 6–7 页 · Service Line & IP Rights",
+      "source_kind": "inferred",
+      "points": [
+        "核心服务：BPR 流程再造分析与引导、办公管理分析与驻场服务、数据分析、变革管理、CRM、财务绩效、运营改善、风险管理",
+        "生命周期状态：全部服务已开发就绪，签署客户合同即可交付",
+        "知识产权：已在南卡注册商标、申请专有流程与 Logo 保护，并抢注域名及社媒账号防冒充"
+      ]
+    },
+    {
+      "id": "bp_pricing",
+      "title": "商业定价：8 级专业岗位按小时计费体系",
+      "summary": "按咨询师职级梯度透明收费，覆盖 $75/h 技术专家至 $150/h 首席合伙人，灵活匹配项目预算",
+      "model": 0,
+      "layer": 2,
+      "order": 2,
+      "weight": 4,
+      "status": "已定价",
+      "metric": "$75 – $150 / 小时",
+      "source_ref": "第 6 页 · Pricing Structure",
+      "source_kind": "inferred",
+      "points": [
+        "高层咨询：Principal $150/h · Account Executive $140/h · Project Manager $135/h",
+        "项目执行：Project Coordinator $100/h · Business Analyst $90/h · Process Analyst $90/h",
+        "专业支持：Financial Analyst $85/h · Technologist $75/h"
+      ]
+    },
+    {
+      "id": "bp_gtm",
+      "title": "营销与销售：会议拓展 + 多媒体官网 + 社媒矩阵",
+      "summary": "前期由 Guy Champ 单点突破本地高管与行业展会，结合官网内容、社媒与公关逐步放大声量",
+      "model": 0,
+      "layer": 3,
+      "order": 1,
+      "weight": 4,
+      "status": "执行中",
+      "metric": "4大社媒 + 本地高管面访",
+      "source_ref": "第 8 页 · Marketing & Sales",
+      "source_kind": "inferred",
+      "points": [
+        "线下触达：参加制造、汽车与医疗行业会议/展会，直接拜访目标企业本地经理人",
+        "线上阵地：建设含丰富多媒体内容的公司官网，运营 Twitter / YouTube / Facebook / LinkedIn",
+        "销售瓶颈（风险）：目前仅 Guy Champ 一人负责销售，增长后需尽快扩招专员分担"
+      ]
+    },
+    {
+      "id": "bp_rd",
+      "title": "未来研发（R&D）：装配追踪工具与自动化防御",
+      "summary": "布局汽车/航空制造零部件装配追踪定制技术，并持续监测自动化软件竞品以稳固细分利基",
+      "model": 0,
+      "layer": 3,
+      "order": 2,
+      "weight": 4,
+      "status": "规划中",
+      "metric": "3 大 R&D 方向",
+      "source_ref": "第 2 & 7 页 · Future & Research and Development",
+      "source_kind": "inferred",
+      "points": [
+        "定制技术研发：为汽车/飞机制造商打造装配全流程零部件实时追踪系统",
+        "服务延伸调研：探索如何将「流程优化」直接转化为客户的「销售增长与市场推广」新咨询包",
+        "竞品趋势追踪：紧盯自动化软件替代趋势，并计划未来扩展引导（Facilitation）与需求分析服务"
+      ]
+    },
+    {
+      "id": "plan_s1",
+      "title": "阶段1 · 合规备案、产权占位与合同就绪",
+      "summary": "完成 S Corp 合规核验、商标/专有流程保护、域名与社媒抢注，确保签单即可启动交付",
+      "model": 1,
+      "layer": 0,
+      "order": 1,
+      "weight": 4,
+      "status": "当前就绪",
+      "metric": "待签合同即启动",
+      "source_ref": "第 3, 5–7 页 · Legal, Regulations, IP & Lifecycle",
+      "source_kind": "inferred",
+      "points": [
+        "确认符合联邦 Title 64 与南卡 Title 86.7 咨询合规条款",
+        "完成南卡商标注册、Logo/专有流程保护申请及社媒账号占位",
+        "备齐 10 项服务交付包与 8 级时薪标准合同模板"
+      ]
+    },
+    {
+      "id": "plan_s2",
+      "title": "阶段2 · 官网上线与格林维尔本地首单冷启",
+      "summary": "搭建多媒体展示官网，Guy Champ 聚焦制造/汽车/医疗/国防会议与本地高管面访拿下首批订单",
+      "model": 1,
+      "layer": 1,
+      "order": 2,
+      "weight": 5,
+      "status": "核心动作",
+      "metric": "突破本地 4 大行业首单",
+      "source_ref": "第 4 & 8 页 · Growth Strategy & Communication",
+      "source_kind": "inferred",
+      "points": [
+        "上线带多媒体案例与联系方式的公司官网，激活 LinkedIn 等社媒渠道",
+        "密集参加制造业、汽车业、医疗行业会议，与周边医院/车厂/航空承包商高管建立面对面联系",
+        "用 PMP 项目经理 + 专属进度汇报机制打造首批标杆口碑"
+      ]
+    },
+    {
+      "id": "plan_s3",
+      "title": "阶段3 · 盈利后扩编团队与行业刊物投放",
+      "summary": "随着利润增长，增聘客户协调兼线上营销专员释放销售产能，同步启动行业刊物广告与主动 PR",
+      "model": 1,
+      "layer": 2,
+      "order": 3,
+      "weight": 4,
+      "status": "触发条件：盈利增长",
+      "metric": "扩招 1 名协调/营销专员",
+      "source_ref": "第 8 页 · Growth Strategy & How to Sell",
+      "source_kind": "inferred",
+      "points": [
+        "增聘 1 名员工协助客户管理/项目协调，并专职负责社媒与线上营销支持",
+        "在目标行业垂直刊物投放广告，配合线上广告与主动公关（PR）扩大品牌知名度"
+      ]
+    },
+    {
+      "id": "plan_s4",
+      "title": "阶段4 · 推进 R&D 定制工具与新服务线扩张",
+      "summary": "立项研发汽车/航空装配追踪技术方案，拓展引导与需求分析服务，对冲自动化软件竞争风险",
+      "model": 1,
+      "layer": 3,
+      "order": 4,
+      "weight": 4,
+      "status": "中长期演进",
+      "metric": "技术产品化 + 新服务上线",
+      "source_ref": "第 2 & 7 页 · Future & R&D",
+      "source_kind": "inferred",
+      "points": [
+        "研发面向汽车/航空制造商的零部件装配追踪定制技术方案",
+        "上线「流程改善→销售增长」联动咨询、引导（Facilitation）与需求分析新服务",
+        "持续追踪自动化软件竞品动态，保持差异化细分定位"
+      ]
+    }
+  ],
+  "links": [
+    { "from": "bp_market", "to": "bp_mission", "label": "锚定客群需求", "kind": "support" },
+    { "from": "bp_adv", "to": "bp_mission", "label": "构筑交付壁垒", "kind": "verified" },
+    { "from": "bp_service", "to": "bp_market", "label": "匹配高管痛点", "kind": "support" },
+    { "from": "bp_pricing", "to": "bp_adv", "label": "轻资产高性价比", "kind": "verified" },
+    { "from": "bp_gtm", "to": "bp_service", "label": "触达签单转化", "kind": "support" },
+    { "from": "bp_rd", "to": "bp_pricing", "label": "延伸高附加值", "kind": "hypothesis" },
+    { "from": "plan_s1", "to": "plan_s2", "label": "合规就绪后冷启", "kind": "verified" },
+    { "from": "plan_s2", "to": "plan_s3", "label": "首单盈利触发扩编", "kind": "support" },
+    { "from": "plan_s3", "to": "plan_s4", "label": "规模化后投入研发", "kind": "support" },
+    { "from": "bp_gtm", "to": "plan_s3", "label": "缓解单人销售瓶颈", "kind": "risk" },
+    { "from": "bp_rd", "to": "plan_s4", "label": "落地研发路线图", "kind": "hypothesis" }
+  ]
+}

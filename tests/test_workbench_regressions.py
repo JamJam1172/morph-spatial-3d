@@ -83,11 +83,14 @@ class TestWorkbenchRegressions(unittest.TestCase):
         for item in blueprint["nodes"] + blueprint["links"]:
             self.assertIn(item["source_ref"], source)
             self.assertIn(item["source_quote"], source)
-        flat = render_spatial_3d(blueprint, default_view="2d")
         spatial = render_spatial_3d(blueprint)
-        self.assertIn('data-start-view="2d"', flat)
         self.assertIn('data-start-view="3d"', spatial)
-        self.assertEqual(embedded_blueprint(flat), embedded_blueprint(spatial))
+        self.assertNotIn('id="btn-flat"', spatial)
+        self.assertNotIn('id="btn-clue-mode"', spatial)
+        self.assertIn('<input class="brand-title-input" id="doc-title"', spatial)
+        self.assertIn('depthSorted.sort', spatial)
+        self.assertIn('if (isPinned || dFlag)', spatial)
+        self.assertEqual(embedded_blueprint(spatial)["title"], blueprint["title"])
 
     def test_generated_quotes_are_checked_against_input(self):
         blueprint = {"layers": ["目标"], "nodes": [

@@ -85,6 +85,20 @@ class MorphHandler(BaseHTTPRequestHandler):
             self._send_html(preset["html"])
             return
 
+        if parsed.path == "/demo/sister-thesis-3d":
+            st_file = os.path.join(BASE_DIR, "skill", "examples", "sister_thesis_6ch.html")
+            if os.path.exists(st_file):
+                with open(st_file, "r", encoding="utf-8") as f:
+                    self._send_html(f.read())
+                return
+
+        if parsed.path == "/demo/sba-bp-3d":
+            sba_file = os.path.join(BASE_DIR, "skill", "examples", "sba_bp_3d.html")
+            if os.path.exists(sba_file):
+                with open(sba_file, "r", encoding="utf-8") as f:
+                    self._send_html(f.read())
+                return
+
         if parsed.path.startswith("/demo/ab/"):
             fname = os.path.basename(parsed.path)
             ab_file = os.path.join(BASE_DIR, "eval", "ab_outputs", fname)

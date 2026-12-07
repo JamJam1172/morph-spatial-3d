@@ -34,12 +34,18 @@ THREE_ASSET_PATH = os.path.normpath(os.path.join(BASE_DIR, "..", "assets", "thre
 FALLBACK_THREE_PATH = os.path.normpath(os.path.join(BASE_DIR, "..", "..", "frontend", "three.min.js"))
 
 MORANDI_PALETTE = [
-    "#6B8199",  # 雾霾蓝灰
-    "#6F8F83",  # 鼠尾草绿
-    "#B68B6B",  # 焦糖陶土
-    "#8E7D95",  # 烟熏藕紫
+    "#6B8199",  # 雾霾蓝灰（一般/主干）
+    "#6F8F83",  # 鼠尾草绿（已验证/达成）
+    "#B68B6B",  # 焦糖陶土（执行落地）
+    "#8E7D95",  # 烟熏藕紫（核心枢纽）
+    "#B8534B",  # 莫兰迪砖红（重点/警示）
+    "#C49A45",  # 暖麦金（高亮/待确认）
     "#B07D7E",  # 干枯玫瑰
+    "#6B8C91",  # 青灰海盐
     "#9A9379",  # 暖卡其苔
+    "#A6907C",  # 燕麦驼灰
+    "#788096",  # 暮蓝石灰
+    "#847E76",  # 暖石炭灰
 ]
 
 
@@ -110,13 +116,18 @@ def _normalize_blueprint(bp: Dict) -> Dict:
             if isinstance(lyr, str):
                 layers.append({"id": f"{prefix}{i}", "name": lyr, "desc": "", "color": m_col})
             else:
-                raw_col = str(lyr.get("color") or "")
-                col = raw_col if raw_col in MORANDI_PALETTE else m_col
+                raw_col = str(lyr.get("color") or "").strip()
+                col = raw_col if (raw_col.startswith("#") and len(raw_col) == 7) else m_col
                 layers.append({
                     "id": str(lyr.get("id") or f"{prefix}{i}"),
                     "name": str(lyr.get("name") or f"层级 {i}"),
                     "desc": str(lyr.get("desc") or ""),
                     "color": col,
+                    "row": int(lyr["row"]) if isinstance(lyr.get("row"), (int, float)) else i,
+                    "row_order": int(lyr["row_order"]) if isinstance(lyr.get("row_order"), (int, float)) else 0,
+                    "offset_x": float(lyr.get("offset_x") or 0.0),
+                    "offset_y": float(lyr.get("offset_y") or 0.0),
+                    "offset_z": float(lyr.get("offset_z") or 0.0),
                 })
         nodes = []
         for idx, n in enumerate(raw_nodes):
@@ -130,6 +141,8 @@ def _normalize_blueprint(bp: Dict) -> Dict:
             tags = n.get("tags") or []
             if isinstance(tags, str):
                 tags = [tags]
+            raw_node_col = str(n.get("color") or "").strip()
+            node_col = raw_node_col if (raw_node_col.startswith("#") and len(raw_node_col) == 7) else ""
             nodes.append({
                 "id": str(n.get("id") or f"node_{idx+1}"),
                 "title": str(n.get("title") or f"节点 {idx+1}"),
@@ -142,6 +155,7 @@ def _normalize_blueprint(bp: Dict) -> Dict:
                 "metric": str(n.get("metric") or ""),
                 "due": str(n.get("due") or ""),
                 "pinned": bool(n.get("pinned", False)),
+                "color": node_col,
                 "source_ref": n.get("source_ref", ""),
                 "source_quote": n.get("source_quote", ""),
                 "source_kind": n.get("source_kind") or "unverified",
@@ -160,11 +174,20 @@ def _normalize_blueprint(bp: Dict) -> Dict:
                 if kind not in ("support", "risk", "verified", "hypothesis"):
                     kind = "support"
                 if src in valid_ids and dst in valid_ids and src != dst:
+                    raw_lk_col = str(lk.get("color") or "").strip()
+                    lk_col = raw_lk_col if (raw_lk_col.startswith("#") and len(raw_lk_col) == 7) else ""
+                    cmode = lk.get("curve_mode") if lk.get("curve_mode") in ("auto", "straight", "curved") else "auto"
                     links.append({
                         "from": src,
                         "to": dst,
                         "label": str(lk.get("label") or "关联"),
                         "kind": kind,
+                        "color": lk_col,
+                        "curve_mode": cmode,
+                        "bend_x": float(lk.get("bend_x") or 0.0),
+                        "bend_y": float(lk.get("bend_y") or 0.0),
+                        "bend_z": float(lk.get("bend_z") or 0.0),
+                        "user_annotated": bool(lk.get("user_annotated", False)),
                         "source_ref": lk.get("source_ref", ""),
                         "source_quote": lk.get("source_quote", ""),
                         "source_kind": lk.get("source_kind") or "unverified",
@@ -396,16 +419,16 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
     transform: translate(0, -50%);
     pointer-events: auto;
     cursor: pointer;
-    display: flex; align-items: center; gap: 5px;
-    padding: 3px 8px;
-    border-radius: 6px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    box-shadow: 0 3px 10px rgba(68, 60, 50, 0.07);
-    font-size: 10.5px; font-weight: 700; color: var(--text);
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 14px;
+    border-radius: 9px;
+    background: var(--surface-solid);
+    border: 1.5px solid var(--border-strong);
+    box-shadow: 0 5px 16px rgba(68, 60, 50, 0.12);
+    font-size: 16px; font-weight: 800; letter-spacing: 0.01em; color: var(--text);
     white-space: nowrap;
   }}
-  .layer-plate-tag .dot {{ width: 7px; height: 7px; border-radius: 2px; flex-shrink: 0; }}
+  .layer-plate-tag .dot {{ width: 11px; height: 11px; border-radius: 3px; flex-shrink: 0; }}
 
   /* Clickable Timeline Axis Ticks */
   .time-tick-tag {{
@@ -425,19 +448,31 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
   }}
   .time-tick-tag:hover {{ border-color: var(--accent); background: var(--surface-hover); }}
   .time-tick-tag.add-tick {{ border-style: dashed; color: var(--accent); }}
+  .time-tick-tag.move-axis-tick {{ cursor: move; color: var(--downstream); border-color: var(--downstream); }}
+  .time-tick-tag.stretch-axis-tick {{ cursor: ew-resize; color: var(--accent); border-color: var(--accent); }}
 
   .link-label-tag {{
     position: absolute;
     transform: translate(-50%, -50%);
-    padding: 2px 7px;
+    padding: 3px 9px;
     border-radius: 99px;
-    font-size: 10px; font-weight: 700;
+    font-size: 11px; font-weight: 700;
     background: var(--surface-solid);
-    border: 1px solid var(--border-strong);
+    border: 1.5px solid var(--border-strong);
     color: var(--text);
-    box-shadow: 0 3px 10px rgba(68, 60, 50, 0.12);
+    box-shadow: 0 3px 12px rgba(68, 60, 50, 0.14);
     white-space: nowrap;
-    pointer-events: none;
+    pointer-events: auto;
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }}
+  .link-label-tag:hover {{
+    transform: translate(-50%, -50%) scale(1.06);
+    box-shadow: 0 6px 18px rgba(68, 60, 50, 0.22);
+    z-index: 9200 !important;
+  }}
+  .node-card.link-target-hover {{
+    box-shadow: 0 0 0 3px var(--downstream), 0 14px 32px rgba(95, 134, 118, 0.34) !important;
   }}
 
   /* GPU-Light Spatial Node Cards (NO heavy backdrop-filter!) + FBI Pushpin */
@@ -468,9 +503,9 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
   body.theme-clueboard .card-pin {{ background: #b83b33; width: 12px; height: 12px; top: -7px; }}
   body.theme-clueboard .node-card.pinned .card-pin {{ background: #c28e2e; }}
 
-  .node-card:hover {{ background: var(--surface-hover); border-color: var(--border-strong); z-index: 9000 !important; }}
+  body:not(.orbiting) .node-card:hover {{ background: var(--surface-hover); border-color: var(--border-strong); z-index: 9000 !important; }}
   .node-card.dragging {{ cursor: grabbing; box-shadow: 0 20px 44px rgba(46, 44, 42, 0.24); z-index: 9500 !important; }}
-  .node-card.selected {{ box-shadow: var(--shadow-active); background: var(--surface-solid); z-index: 9400 !important; }}
+  .node-card.selected {{ box-shadow: var(--shadow-active); background: var(--surface-solid); }}
   .node-card.link-source {{ box-shadow: 0 0 0 3px var(--amber), 0 12px 28px rgba(196, 154, 69, 0.30); }}
   .node-card.rel-upstream {{ box-shadow: 0 8px 24px rgba(94, 126, 152, 0.22), 0 0 0 2px var(--upstream); }}
   .node-card.rel-downstream {{ box-shadow: 0 8px 24px rgba(95, 134, 118, 0.22), 0 0 0 2px var(--downstream); }}
@@ -491,13 +526,20 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
   .node-card.w-2 {{ width: 162px; padding: 8px 10px; border-top-width: 2.5px; }}
   .node-card.w-1 {{ width: 146px; padding: 7px 9px; border-top-width: 2px; }}
 
-  .node-card.zoom-compact:not(:hover):not(.selected):not(.pres-focus) {{ padding: 7px 9px; }}
-  .node-card.w-5.zoom-compact:not(:hover):not(.selected):not(.pres-focus) {{ width: 194px; }}
-  .node-card.w-4.zoom-compact:not(:hover):not(.selected):not(.pres-focus) {{ width: 174px; }}
-  .node-card.w-3.zoom-compact:not(:hover):not(.selected):not(.pres-focus) {{ width: 158px; }}
-  .node-card.w-2.zoom-compact:not(:hover):not(.selected):not(.pres-focus) {{ width: 144px; }}
-  .node-card.zoom-compact:not(:hover):not(.selected):not(.pres-focus) .card-summary,
-  .node-card.zoom-compact:not(:hover):not(.selected):not(.pres-focus) .card-source {{ display: none; }}
+  .node-card.zoom-compact:not(:hover):not(.pres-focus) {{ padding: 9px 11px; }}
+  .node-card.w-5.zoom-compact:not(:hover):not(.pres-focus) {{ width: 212px; }}
+  .node-card.w-4.zoom-compact:not(:hover):not(.pres-focus) {{ width: 192px; }}
+  .node-card.w-3.zoom-compact:not(:hover):not(.pres-focus) {{ width: 176px; }}
+  .node-card.w-2.zoom-compact:not(:hover):not(.pres-focus) {{ width: 162px; }}
+  .node-card.zoom-compact:not(:hover):not(.pres-focus) .card-summary,
+  .node-card.zoom-compact:not(:hover):not(.pres-focus) .card-metric,
+  .node-card.zoom-compact:not(:hover):not(.pres-focus) .card-source,
+  .node-card.zoom-compact:not(:hover):not(.pres-focus) .card-link-count {{ display: none; }}
+  .node-card.zoom-compact:not(:hover):not(.pres-focus) .card-star-btn {{ font-size: 18px; opacity: 0.85; padding: 0 3px; }}
+  .node-card.zoom-compact:not(:hover):not(.pres-focus) .card-title {{ font-size: 15px; font-weight: 800; line-height: 1.28; margin: 5px 0 6px; }}
+  .node-card.w-5.zoom-compact:not(:hover):not(.pres-focus) .card-title {{ font-size: 16px; }}
+  .node-card.zoom-compact:not(:hover):not(.pres-focus) .card-weight-dots {{ gap: 3px; }}
+  .node-card.zoom-compact:not(:hover):not(.pres-focus) .card-weight-dots span {{ width: 11px; height: 4px; }}
 
   .card-top {{ display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 4px; }}
   .card-ord {{
@@ -513,18 +555,19 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
   .card-status.done {{ background: rgba(95, 134, 118, 0.17); color: var(--downstream); }}
   .card-star-btn {{
     border: none; background: transparent; cursor: pointer;
-    font-size: 13px; line-height: 1; padding: 1px 3px; border-radius: 5px;
-    color: var(--text-muted); opacity: 0.55;
+    font-size: 15px; line-height: 1; padding: 1px 3px; border-radius: 5px;
+    color: var(--text-muted); opacity: 0.65;
+    transition: transform 0.14s ease, opacity 0.14s ease, color 0.14s ease;
   }}
-  .card-star-btn:hover {{ opacity: 1; background: var(--pill-bg); }}
+  .card-star-btn:hover {{ opacity: 1; background: var(--pill-bg); transform: scale(1.12); }}
   .card-star-btn.on {{ color: #c49a45; opacity: 1; }}
 
   .card-title {{
-    font-size: 12.5px; font-weight: 700; line-height: 1.3; color: var(--text);
+    font-size: 13.5px; font-weight: 700; line-height: 1.3; color: var(--text);
     margin-bottom: 3px;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   }}
-  .node-card.w-5 .card-title {{ font-size: 13.5px; }}
+  .node-card.w-5 .card-title {{ font-size: 14.5px; }}
   .card-summary {{
     font-size: 10.5px; line-height: 1.4; color: var(--text-sub);
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
@@ -569,10 +612,20 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
     font-size: 10px; font-weight: 700; color: var(--accent); margin-bottom: 2px; white-space: nowrap;
   }}
   .save-dot {{ color: var(--downstream); font-weight: 700; }}
-  .brand-title {{
-    font-size: 13.5px; font-weight: 800; color: var(--text); line-height: 1.28;
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  .brand-title-input {{
+    width: 100%;
+    font-family: inherit;
+    font-size: 14px; font-weight: 800; color: var(--text); line-height: 1.3;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    padding: 2px 5px;
+    margin: 0 -5px;
+    outline: none;
+    transition: background 0.14s, border-color 0.14s;
   }}
+  .brand-title-input:hover {{ background: var(--pill-bg); border-color: var(--border); }}
+  .brand-title-input:focus {{ background: var(--input-bg); border-color: var(--accent); }}
 
   .toolbar-cluster {{
     pointer-events: auto;
@@ -708,16 +761,26 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
 
   #mode-banner {{
     position: fixed; top: 76px; left: 50%; transform: translateX(-50%);
-    background: var(--warn); color: #faf8f4;
-    padding: 7px 14px; border-radius: 99px; font-size: 11.5px; font-weight: 700;
-    box-shadow: 0 8px 24px rgba(184, 83, 75, 0.35); z-index: 40; display: none; align-items: center; gap: 8px;
+    background: var(--surface-solid); color: var(--text);
+    border: 1.5px solid var(--border-strong);
+    padding: 8px 14px; border-radius: 99px; font-size: 11.5px; font-weight: 700;
+    box-shadow: 0 12px 32px rgba(46, 44, 42, 0.14); z-index: 40; display: none; align-items: center; gap: 8px;
   }}
-  #mode-banner select {{
-    background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.35);
-    border-radius: 99px; padding: 2px 8px; font-size: 11px; font-weight: 700; outline: none;
+  #mode-banner .mb-swatch {{
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 2px solid var(--surface-solid);
+    box-shadow: 0 0 0 1.5px var(--border-strong);
+    cursor: pointer; padding: 0; flex-shrink: 0;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
   }}
-  #mode-banner select option {{ color: #222; }}
-  #mode-banner button {{ background: rgba(255,255,255,0.22); border: none; color: #fff; padding: 2px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; cursor: pointer; }}
+  #mode-banner .mb-swatch:hover {{ transform: scale(1.12); }}
+  #mode-banner .mb-swatch.active {{ box-shadow: 0 0 0 2px var(--text); transform: scale(1.1); }}
+  #mode-banner .mb-btn {{
+    background: var(--pill-bg); border: 1px solid var(--border); color: var(--text);
+    padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px;
+  }}
+  #mode-banner .mb-btn:hover {{ background: var(--surface-hover); border-color: var(--border-strong); }}
 
   #inspector {{
     position: fixed; top: 104px; right: 14px; bottom: 72px; width: 326px;
@@ -728,18 +791,43 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
   }}
   #inspector.open {{ transform: translateX(0); }}
   .insp-head {{ padding: 12px 15px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 6px; }}
-  .insp-head h3 {{ font-size: 13px; font-weight: 800; color: var(--text); }}
+  .insp-head-edit {{ display: flex; align-items: center; gap: 5px; font-size: 13.5px; font-weight: 800; color: var(--text); min-width: 0; }}
+  .insp-back-btn {{
+    display: none; align-items: center; gap: 2px;
+    border: 1px solid var(--border); background: var(--pill-bg); color: var(--text);
+    padding: 2px 7px; border-radius: 7px; font-size: 11.5px; font-weight: 700;
+    cursor: pointer; flex-shrink: 0; transition: background 0.14s, border-color 0.14s;
+  }}
+  .insp-back-btn:hover {{ background: var(--surface-hover); border-color: var(--border-strong); }}
+  .insp-back-btn.show {{ display: inline-flex; }}
+  .insp-layer-id-input {{
+    width: 82px; font-family: inherit; font-size: 13.5px; font-weight: 800; color: var(--text);
+    background: var(--input-bg); border: 1px solid var(--border); border-radius: 7px;
+    padding: 2px 7px; outline: none; transition: border-color 0.14s, background 0.14s;
+  }}
+  .insp-layer-id-input:hover {{ border-color: var(--border-strong); }}
+  .insp-layer-id-input:focus {{ border-color: var(--accent); background: var(--surface-solid); }}
+  .insp-star-btn {{
+    border: none; background: transparent; cursor: pointer;
+    font-size: 22px; line-height: 1; padding: 2px 6px; border-radius: 7px;
+    color: var(--text-muted); transition: transform 0.14s ease, color 0.14s ease, background 0.14s ease;
+  }}
+  .insp-star-btn:hover {{ background: var(--pill-bg); color: #c49a45; transform: scale(1.12); }}
+  .insp-star-btn.star-active {{ color: #c49a45; }}
   .insp-close {{ border: none; background: var(--pill-bg); color: var(--text-sub); width: 26px; height: 26px; border-radius: 7px; cursor: pointer; font-size: 13px; }}
-  .insp-body {{ flex: 1; overflow-y: auto; padding: 12px 15px; display: flex; flex-direction: column; gap: 10px; user-select: text; }}
-  .field label {{ display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; }}
+  .insp-body {{ flex: 1; overflow-y: auto; padding: 12px 15px; display: flex; flex-direction: column; gap: 11px; user-select: text; }}
+  .field label {{ display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 800; color: var(--text); margin-bottom: 5px; }}
+  .field label span {{ font-size: 12px; font-weight: 700; color: var(--text-muted); }}
   .field input[type="text"], .field input[type="number"], .field select, .field textarea {{
     width: 100%; border: 1px solid var(--border); background: var(--input-bg); color: var(--text);
     border-radius: 8px; padding: 6px 9px; font-size: 12px; font-family: inherit; outline: none;
   }}
   .field textarea {{ resize: vertical; min-height: 76px; line-height: 1.45; }}
   .grid-2 {{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }}
-  .rel-section {{ border-top: 1px solid var(--border); padding-top: 8px; }}
-  .rel-title {{ font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 5px; }}
+  .rel-section {{ border-top: 1px solid var(--border); padding-top: 9px; }}
+  .rel-head {{ display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }}
+  .rel-title {{ font-size: 13px; font-weight: 800; color: var(--text); margin-bottom: 6px; }}
+  .rel-head .rel-title {{ margin-bottom: 0; }}
   .rel-item {{ display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 8px; border-radius: 7px; background: var(--pill-bg); margin-bottom: 4px; font-size: 11.5px; }}
   .rel-item .rel-go {{ cursor: pointer; color: var(--text); font-weight: 600; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
   .rel-item .rel-go:hover {{ color: var(--accent); text-decoration: underline; }}
@@ -758,36 +846,115 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
   .layer-mgr-list {{ display: flex; flex-direction: column; gap: 8px; overflow-y: auto; max-height: 46vh; }}
   .layer-mgr-row {{ display: grid; grid-template-columns: 24px 56px 1fr 1fr auto; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 10px; background: var(--input-bg); border: 1px solid var(--border); }}
   .layer-mgr-row input {{ border: 1px solid var(--border); background: var(--surface-solid); color: var(--text); border-radius: 6px; padding: 5px 8px; font-size: 12px; outline: none; width: 100%; }}
-  #flat-stage {{ position: fixed; inset: var(--flat-top, 100px) 0 0; overflow: auto; padding: 12px clamp(14px, 4vw, 52px) 46px; }}
-  #flat-stage[hidden], .flat-view #gl-canvas, .flat-view #overlay-stage, .flat-view #view-group,
-  .flat-view #btn-pres, .flat-view #clue-trail, .flat-view .hud-bottom {{ display: none; }}
-  .flat-tools {{ display: flex; gap: 12px; align-items: center; margin: 0 0 12px; }}
-  .flat-tools input {{ width: min(400px, 90%); padding: 9px 12px; background: var(--surface-solid); color: var(--text); border: 1px solid var(--border); border-radius: 8px; }}
-  .flat-layer {{ margin: 0 0 18px; }}
-  .flat-layer h2 {{ font-size: 13px; margin: 0 0 8px; }}
-  .flat-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 8px; }}
-  .flat-node {{ text-align: left; border: 1px solid var(--border); background: var(--surface-solid); color: var(--text); border-radius: 10px; padding: 10px 12px; cursor: pointer; }}
-  .flat-node strong, .flat-node small, .flat-node span {{ display: block; overflow-wrap: anywhere; }}
-  .flat-node small {{ color: var(--text-muted); margin: 0 0 4px; }}
-  .flat-node span {{ margin-top: 5px; }}
-  .flat-node.flat-selected {{ outline: 2px solid var(--accent); }}
-  .flat-node.flat-upstream {{ border-color: var(--accent); }}
-  .flat-node.flat-downstream {{ border-color: var(--downstream); }}
-  .flat-node.flat-dim {{ opacity: .6; }}
-  .flat-node.flat-link-source {{ outline: 2px solid var(--warn); }}
   .rel-details {{ border-bottom: 1px solid var(--border); padding: 4px 0 8px; margin-bottom: 6px; }}
   .rel-details label {{ display: grid; gap: 3px; margin: 5px 0; font-size: 11px; }}
   .rel-details input, .rel-details textarea, .rel-details select {{ width: 100%; color: var(--text); background: var(--input-bg); border: 1px solid var(--border); border-radius: 5px; padding: 4px; }}
-  .color-dot-btn {{ width: 20px; height: 20px; border-radius: 6px; border: 1px solid rgba(0,0,0,0.12); cursor: pointer; }}
+  .color-dot-btn {{ width: 22px; height: 22px; border-radius: 6px; border: 1.5px solid rgba(0,0,0,0.16); cursor: pointer; flex-shrink: 0; transition: transform 0.12s; }}
+  .color-dot-btn:hover {{ transform: scale(1.1); }}
+
+  /* Live SVG Rubber-Band Clue Line while Dragging */
+  #link-drag-svg {{
+    position: fixed; inset: 0; width: 100vw; height: 100vh;
+    pointer-events: none; z-index: 25; display: none;
+  }}
+
+  /* Word-Style Morandi Color Picker (Examples + 12 Morandi Swatches + Custom) */
+  .morandi-picker {{
+    display: flex; flex-direction: column; gap: 7px;
+    padding: 8px 10px; border-radius: 10px;
+    background: var(--input-bg); border: 1px solid var(--border);
+  }}
+  .mp-section-lbl {{
+    font-size: 10px; font-weight: 700; color: var(--text-muted);
+    display: flex; align-items: center; justify-content: space-between;
+  }}
+  .mp-examples {{ display: flex; flex-wrap: wrap; gap: 5px; }}
+  .mp-example-chip {{
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 8px; border-radius: 99px;
+    font-size: 11px; font-weight: 700; color: var(--text);
+    background: var(--surface-solid); border: 1.5px solid var(--border);
+    cursor: pointer; transition: all 0.13s ease;
+  }}
+  .mp-example-chip:hover {{ border-color: var(--border-strong); background: var(--surface-hover); }}
+  .mp-example-chip.active {{ border-color: var(--chip-col, var(--accent)); box-shadow: 0 0 0 1.5px var(--chip-col, var(--accent)); }}
+  .mp-example-chip .dot {{ width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }}
+  .mp-swatches {{ display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }}
+  .mp-swatch {{
+    width: 20px; height: 20px; border-radius: 5px;
+    border: 1.5px solid rgba(46, 44, 42, 0.16); cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    padding: 0;
+  }}
+  .mp-swatch:hover {{ transform: scale(1.14); }}
+  .mp-swatch.active {{ box-shadow: 0 0 0 2px var(--surface-solid), 0 0 0 3.5px var(--text); transform: scale(1.08); }}
+  .mp-custom-wrap {{
+    position: relative; width: 22px; height: 22px; border-radius: 5px;
+    border: 1.5px dashed var(--border-strong); background: var(--surface-solid);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 11px; cursor: pointer; overflow: hidden;
+  }}
+  .mp-custom-wrap input[type="color"] {{
+    position: absolute; inset: -4px; width: 32px; height: 32px; opacity: 0; cursor: pointer;
+  }}
+
+  /* Floating Word-Style Color Popover (for existing layers/models) */
+  #color-popover {{
+    position: fixed; z-index: 80; display: none; width: 274px;
+    background: var(--surface-solid); border: 1px solid var(--border-strong);
+    border-radius: 13px; padding: 10px; box-shadow: 0 18px 46px rgba(46, 44, 42, 0.24);
+  }}
+  #color-popover.open {{ display: block; }}
+
+  /* On-Line Annotation & Color Popover */
+  #link-popover {{
+    position: fixed; z-index: 75; display: none; width: 296px;
+    background: var(--surface-solid); border: 1px solid var(--border-strong);
+    border-radius: 14px; padding: 12px; box-shadow: 0 18px 48px rgba(46, 44, 42, 0.22);
+    flex-direction: column; gap: 9px;
+  }}
+  #link-popover.open {{ display: flex; }}
+  .lp-head {{ display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 800; color: var(--text); }}
+  .lp-input {{
+    width: 100%; border: 1px solid var(--border-strong); background: var(--input-bg); color: var(--text);
+    border-radius: 8px; padding: 6px 9px; font-size: 12px; font-family: inherit; outline: none;
+  }}
+  .lp-input:focus {{ border-color: var(--accent); }}
+  .lp-foot {{ display: flex; align-items: center; justify-content: space-between; gap: 6px; }}
+  .layer-add-box {{
+    display: flex; flex-direction: column; gap: 8px;
+    padding: 10px 12px; border-radius: 11px;
+    background: var(--input-bg); border: 1px dashed var(--border-strong);
+  }}
+  .layer-add-top {{ display: flex; align-items: center; gap: 8px; }}
+  .layer-add-top input {{
+    flex: 1; border: 1px solid var(--border); background: var(--surface-solid);
+    color: var(--text); border-radius: 7px; padding: 6px 9px; font-size: 12px; outline: none;
+  }}
+  .layer-row-group {{
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 2px 4px; border-radius: 99px;
+    border: 1px dashed var(--border-strong); background: var(--pill-bg);
+  }}
+  .layer-chip {{ cursor: grab; user-select: none; position: relative; transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s; }}
+  .layer-chip:active {{ cursor: grabbing; }}
+  .layer-chip.dragging-chip {{ opacity: 0.45; transform: scale(0.96); }}
+  .layer-chip.drop-before {{ box-shadow: -3px 0 0 0 var(--accent); }}
+  .layer-chip.drop-after {{ box-shadow: 3px 0 0 0 var(--accent); }}
+  .layer-chip.drop-merge {{ box-shadow: 0 0 0 2.5px var(--downstream); background: var(--surface-hover); }}
 </style>
 </head>
-<body data-board-id="{board_id}" data-start-view="{default_view}">
+<body data-board-id="{board_id}" data-start-view="3d">
 <canvas id="gl-canvas"></canvas>
+<svg id="link-drag-svg" aria-hidden="true">
+  <defs>
+    <marker id="drag-arrow-head" markerWidth="9" markerHeight="7" refX="7" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="#6B8199" id="drag-arrow-poly"></polygon>
+    </marker>
+  </defs>
+  <path id="link-drag-path" d="" fill="none" stroke="#6B8199" stroke-width="2.6" stroke-dasharray="6 4" marker-end="url(#drag-arrow-head)"></path>
+</svg>
 <div id="overlay-stage"></div>
-<main id="flat-stage" hidden aria-label="二维结构视图">
-  <div class="flat-tools"><input id="flat-search" type="search" aria-label="搜索节点" placeholder="搜索标题、摘要或出处"><span id="flat-note" role="status"></span></div>
-  <div id="flat-content"></div>
-</main>
 
 <!-- Top HUD -->
 <div class="hud-top">
@@ -799,7 +966,7 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
       <span>·</span>
       <span class="save-dot" id="save-badge">✓ 自动保存</span>
     </div>
-    <div class="brand-title" id="doc-title"></div>
+    <input class="brand-title-input" id="doc-title" type="text" title="点击自定义项目标题" aria-label="项目标题" placeholder="输入项目标题..." />
   </div>
 
   <div class="toolbar-cluster" id="toolbar-cluster">
@@ -808,7 +975,6 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
       <button class="tbtn" data-wmode="schedule" title="紧急度分层 × 时间排期">📅 计划</button>
     </div>
 
-    <button class="tbtn" id="btn-flat" type="button" aria-pressed="false">2D 列表</button>
     <div class="bar-group" id="view-group">
       <button class="tbtn active" data-view="iso" title="全局等轴测视角">🌐 全景</button>
       <button class="tbtn" data-view="front" title="正面剖视">➡️ 正视</button>
@@ -817,7 +983,7 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
     </div>
 
     <div class="bar-group">
-      <button class="tbtn" id="btn-clue-mode" title="切换 FBI 线索板软木质感与高对比红线">🧵 线索板</button>
+      <button class="tbtn" id="btn-link-density" title="切换连线密度：精简主干脉络 / 显示全部连线 / 仅看选中链路">🧭 主干脉络</button>
       <button class="tbtn" id="btn-only-pinned" title="仅高亮已星标的重点任务">⭐ 重点</button>
       <button class="tbtn" id="btn-diag" title="体检孤岛与高危卡点">🔍 体检</button>
       <button class="tbtn" id="btn-pres" title="逐层/逐塔演说模式">▶ 演说</button>
@@ -866,25 +1032,54 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
   <button class="insp-close" id="btn-pres-exit">✕</button>
 </div>
 
-<!-- Link Mode Banner with 4 FBI Clue Thread Colors -->
-<div id="mode-banner">
-  <span id="mode-banner-text">线索连线：请先点击「起点节点」（支持跨并行模型连线）</span>
-  <select id="link-kind-select" title="选择线索绳类型">
-    <option value="risk">🔴 关键红线（风险/卡点）</option>
-    <option value="support" selected>🔵 推理蓝线（支撑/依赖）</option>
-    <option value="verified">🟢 闭环绿线（已验证/落地）</option>
-    <option value="hypothesis">🟡 猜想虚线（待验证假设）</option>
-  </select>
-  <button id="btn-cancel-mode">退出</button>
+<!-- Link Mode Banner (Clean Light Morandi Surface + Nameless Color Swatches) -->
+<div id="mode-banner" style="flex-wrap:wrap;gap:8px;max-width:min(860px, 94vw);">
+  <span id="mode-banner-text">线索连线：按住节点直线拖出直线、弧线拖出曲线（松手写注释）</span>
+  <div id="link-banner-presets" style="display:flex;align-items:center;gap:6px;">
+    <button type="button" class="mb-swatch" data-lkind="risk" data-lcol="#B8534B" style="background:#B8534B;" aria-label="选择颜色 #B8534B"></button>
+    <button type="button" class="mb-swatch active" data-lkind="support" data-lcol="#6B8199" style="background:#6B8199;" aria-label="选择颜色 #6B8199"></button>
+    <button type="button" class="mb-swatch" data-lkind="verified" data-lcol="#6F8F83" style="background:#6F8F83;" aria-label="选择颜色 #6F8F83"></button>
+    <button type="button" class="mb-btn" id="btn-link-more-colors">
+      <span id="link-active-dot" style="width:10px;height:10px;border-radius:50%;background:#6B8199;display:inline-block;"></span>更多颜色 ▾
+    </button>
+  </div>
+  <button type="button" class="mb-btn" id="btn-cancel-mode">退出</button>
 </div>
+
+<!-- Inline On-Line Annotation, Shape & Color Editor Popover -->
+<div id="link-popover" role="dialog" aria-label="编辑线索线注释与颜色">
+  <div class="lp-head">
+    <span id="lp-title">✍️ 线上注释与样式</span>
+    <button type="button" class="insp-close" id="btn-close-lp">✕</button>
+  </div>
+  <input type="text" class="lp-input" id="lp-label-input" placeholder="输入线上注释（留空使用默认）..." />
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+    <span style="font-size:10.5px;font-weight:700;color:var(--text-muted);">线条形态（也可直接拖动 3D 线条弯曲）</span>
+    <div style="display:flex;gap:4px;">
+      <button type="button" class="tbtn" id="btn-lp-straight" style="padding:2px 8px;font-size:11px;">直线</button>
+      <button type="button" class="tbtn" id="btn-lp-curved" style="padding:2px 8px;font-size:11px;">曲线</button>
+    </div>
+  </div>
+  <div id="lp-color-picker"></div>
+  <div class="lp-foot">
+    <button type="button" class="btn-danger" id="btn-lp-delete" style="padding:5px 9px;font-size:11px;">删除连线</button>
+    <button type="button" class="btn-primary" id="btn-lp-save" style="padding:5px 12px;font-size:11px;">确定保存</button>
+  </div>
+</div>
+
+<!-- Shared Word-Style Morandi Color Popover -->
+<div id="color-popover" role="dialog" aria-label="莫兰迪色板选择器"></div>
 
 <!-- Right Live Editor Inspector -->
 <aside id="inspector">
   <div class="insp-head">
-    <h3 id="insp-heading">节点属性编辑</h3>
-    <div style="display:flex;align-items:center;gap:5px;">
-      <button class="tbtn" id="btn-toggle-pin" style="padding:3px 8px;font-size:11px;">☆ 标重点</button>
-      <button class="insp-close" id="btn-close-insp">✕</button>
+    <div class="insp-head-edit">
+      <span id="insp-heading-prefix">编辑 · M1 /</span>
+      <input type="text" id="ed-layer-id" class="insp-layer-id-input" title="点击编辑层级名称（如 L0 或其他）" aria-label="层级名称" />
+    </div>
+    <div style="display:flex;align-items:center;gap:4px;">
+      <button type="button" class="insp-star-btn" id="btn-toggle-pin" title="标重点" aria-label="标重点">☆</button>
+      <button type="button" class="insp-close" id="btn-close-insp">✕</button>
     </div>
   </div>
   <div class="insp-body">
@@ -893,16 +1088,20 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
       <input type="text" id="ed-title" />
     </div>
     <div class="field">
-      <label>核心结论 / 任务说明</label>
+      <label>节点颜色</label>
+      <div id="insp-color-picker"></div>
+    </div>
+    <div class="field">
+      <label>说明</label>
       <input type="text" id="ed-summary" />
     </div>
     <div class="grid-2">
       <div class="field">
-        <label>所属并行模型塔</label>
+        <label>所属模型</label>
         <select id="ed-model"></select>
       </div>
       <div class="field">
-        <label id="lbl-ed-layer">所属层级 (Y轴)</label>
+        <label id="lbl-ed-layer">所属层级</label>
         <select id="ed-layer"></select>
       </div>
     </div>
@@ -912,7 +1111,7 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
         <input type="range" id="ed-weight" min="1" max="5" step="1" />
       </div>
       <div class="field">
-        <label id="lbl-ed-order">顺序 / 时间位</label>
+        <label id="lbl-ed-order">顺序</label>
         <input type="number" id="ed-order" min="1" max="1000" step="1" />
       </div>
     </div>
@@ -922,35 +1121,36 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
         <input type="text" id="ed-status" />
       </div>
       <div class="field">
-        <label id="lbl-ed-metric">关键指标 / 截止</label>
+        <label id="lbl-ed-metric">截止</label>
         <input type="text" id="ed-metric" />
       </div>
     </div>
     <div class="field">
-      <label>原文出处 / 负责模块</label>
+      <label>原文出处</label>
       <input type="text" id="ed-source" />
     </div>
-    <label class="field">证据类型
+    <div class="field">
+      <label>证据类型</label>
       <select id="ed-source-kind">
         <option value="unverified">待核对</option>
         <option value="explicit">原文明示</option>
         <option value="inferred">推断</option>
       </select>
-    </label>
-    <label class="field">原文短摘录
-      <textarea id="ed-source-quote" rows="2"></textarea>
-    </label>
+    </div>
     <div class="field">
-      <label>详细要点 / 线索证据（每行一条）</label>
-      <textarea id="ed-points"></textarea>
+      <label>要点</label>
+      <textarea id="ed-points" placeholder="每行一条要点"></textarea>
     </div>
 
     <div class="rel-section">
-      <div class="rel-title">← 上游线索 / 前置支撑</div>
+      <div class="rel-head">
+        <div class="rel-title">上游线索</div>
+        <button type="button" class="insp-back-btn" id="btn-insp-back" title="返回上一个查看的节点">返回</button>
+      </div>
       <div id="ed-upstream-list"></div>
     </div>
     <div class="rel-section">
-      <div class="rel-title">→ 下游影响 / 推理指向</div>
+      <div class="rel-title">下游影响</div>
       <div id="ed-downstream-list"></div>
     </div>
   </div>
@@ -997,17 +1197,65 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
   </div>
 </div>
 
-<!-- Layer Manager Modal -->
+<!-- Add Layer Modal (Pure Add-Only) -->
 <div id="layer-modal" class="modal-backdrop">
-  <div class="modal-box" style="width:min(560px, 92vw);">
+  <div class="modal-box" style="width:min(440px, 92vw);">
     <div style="display:flex;justify-content:space-between;align-items:center;">
-      <strong style="font-size:15px;">管理 3D 空间层级（新增 / 编辑 / 删除）</strong>
+      <strong style="font-size:15px;">新增 3D 空间层级</strong>
       <button class="insp-close" id="btn-close-layer-modal">✕</button>
     </div>
-    <div class="layer-mgr-list" id="layer-mgr-list"></div>
+    <div class="grid-2">
+      <div class="field">
+        <label>层级代号</label>
+        <input type="text" id="new-layer-id" placeholder="留空自动生成（如 L3）" />
+      </div>
+      <div class="field">
+        <label>层级名称</label>
+        <input type="text" id="new-layer-name" placeholder="输入层级名称（留空默认）" />
+      </div>
+    </div>
+    <div class="field">
+      <label>层级颜色</label>
+      <div id="new-layer-color-picker"></div>
+    </div>
     <div class="modal-actions">
-      <button class="btn-primary" id="btn-add-layer-confirm">＋ 新增一层</button>
-      <button class="tbtn" id="btn-done-layer-modal">完成</button>
+      <button class="tbtn" id="btn-done-layer-modal">取消</button>
+      <button class="btn-primary" id="btn-add-layer-confirm">＋ 确认新增</button>
+    </div>
+  </div>
+</div>
+
+<!-- Single Layer Editor Modal (Opened by clicking a bottom-left layer chip) -->
+<div id="layer-edit-modal" class="modal-backdrop">
+  <div class="modal-box" style="width:min(440px, 92vw);">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong style="font-size:15px;" id="lem-heading">编辑层级信息</strong>
+      <button class="insp-close" id="btn-close-lem">✕</button>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label>层级代号</label>
+        <input type="text" id="lem-id" placeholder="如 L0" />
+      </div>
+      <div class="field">
+        <label>层级名称</label>
+        <input type="text" id="lem-name" placeholder="层级名称" />
+      </div>
+    </div>
+    <div class="field">
+      <label>说明</label>
+      <input type="text" id="lem-desc" placeholder="可选说明" />
+    </div>
+    <div class="field">
+      <label>层级颜色</label>
+      <div id="lem-color-picker"></div>
+    </div>
+    <div class="modal-actions">
+      <div style="display:flex;gap:6px;">
+        <button class="tbtn" id="btn-lem-vis">隐藏此层</button>
+        <button class="btn-danger" id="btn-lem-delete">删除层级</button>
+      </div>
+      <button class="btn-primary" id="btn-lem-done">完成</button>
     </div>
   </div>
 </div>
@@ -1067,6 +1315,111 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
 <script>
 (function() {{
   const MORANDI = {morandi_json};
+  const MORANDI_SWATCHES = [
+    "#B8534B", "#6B8199", "#6F8F83", "#C49A45",
+    "#8E7D95", "#B68B6B", "#B07D7E", "#6B8C91",
+    "#9A9379", "#A6907C", "#788096", "#847E76",
+  ];
+
+  function renderMorandiPicker(container, opts) {{
+    if (!container) return;
+    const current = (opts.value || "").toUpperCase();
+    container.innerHTML = "";
+    const wrap = document.createElement("div");
+    wrap.className = "morandi-picker";
+
+    if (opts.allowInherit) {{
+      const inhRow = document.createElement("div");
+      inhRow.className = "mp-examples";
+      const inhBtn = document.createElement("button");
+      inhBtn.type = "button";
+      inhBtn.className = "mp-example-chip" + (!current ? " active" : "");
+      inhBtn.innerHTML = `<span class="dot" style="background:linear-gradient(135deg,#6B8199,#B68B6B);"></span>跟随层级`;
+      inhBtn.addEventListener("click", ev => {{
+        ev.stopPropagation();
+        opts.onSelect("", null);
+      }});
+      inhRow.appendChild(inhBtn);
+      wrap.appendChild(inhRow);
+    }}
+
+    const swLbl = document.createElement("div");
+    swLbl.className = "mp-section-lbl";
+    swLbl.textContent = "莫兰迪色板";
+    wrap.appendChild(swLbl);
+
+    const swRow = document.createElement("div");
+    swRow.className = "mp-swatches";
+    MORANDI_SWATCHES.forEach(hex => {{
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "mp-swatch" + (current === hex.toUpperCase() ? " active" : "");
+      b.style.backgroundColor = hex;
+      b.setAttribute("aria-label", hex);
+      b.addEventListener("click", ev => {{
+        ev.stopPropagation();
+        opts.onSelect(hex, null);
+      }});
+      swRow.appendChild(b);
+    }});
+
+    const custWrap = document.createElement("label");
+    custWrap.className = "mp-custom-wrap";
+    custWrap.title = "自选颜色";
+    custWrap.textContent = "+";
+    const custInp = document.createElement("input");
+    custInp.type = "color";
+    custInp.value = current && current.startsWith("#") && current.length === 7 ? current : "#6B8199";
+    custInp.addEventListener("input", ev => {{
+      ev.stopPropagation();
+      opts.onSelect(ev.target.value.toUpperCase(), null);
+    }});
+    custWrap.appendChild(custInp);
+    swRow.appendChild(custWrap);
+    wrap.appendChild(swRow);
+    container.appendChild(wrap);
+  }}
+
+  const colorPopoverEl = document.getElementById("color-popover");
+  function closeColorPopover() {{ colorPopoverEl.classList.remove("open"); }}
+  function openColorPopover(anchorEl, opts) {{
+    renderMorandiPicker(colorPopoverEl, {{
+      ...opts,
+      onSelect: (hex, kind) => {{
+        opts.onSelect(hex, kind);
+        closeColorPopover();
+      }},
+    }});
+    const r = anchorEl.getBoundingClientRect();
+    const left = Math.max(12, Math.min(window.innerWidth - 290, r.left));
+    const top = Math.max(12, Math.min(window.innerHeight - 190, r.bottom + 6));
+    colorPopoverEl.style.left = left + "px";
+    colorPopoverEl.style.top = top + "px";
+    colorPopoverEl.classList.add("open");
+  }}
+  window.addEventListener("pointerdown", e => {{
+    if (colorPopoverEl.classList.contains("open") && !colorPopoverEl.contains(e.target)) closeColorPopover();
+  }});
+
+  let activeLinkKind = "support";
+  let activeLinkColor = "#6B8199";
+  let editingLinkRef = null;
+  let newLayerColor = MORANDI[3] || "#8E7D95";
+  let linkHitMeshes = [];
+  let deckHitMeshes = [];
+
+  function syncLinkBannerColorUI() {{
+    document.querySelectorAll("#link-banner-presets .mb-swatch").forEach(btn => {{
+      const col = (btn.dataset.lcol || "").toUpperCase();
+      btn.classList.toggle("active", col === activeLinkColor.toUpperCase());
+    }});
+    const dot = document.getElementById("link-active-dot");
+    if (dot) dot.style.backgroundColor = activeLinkColor;
+    const p = document.getElementById("link-drag-path");
+    const poly = document.getElementById("drag-arrow-poly");
+    if (p) p.setAttribute("stroke", activeLinkColor);
+    if (poly) poly.setAttribute("fill", activeLinkColor);
+  }}
   const blueprintElement = document.getElementById("morph-blueprint");
   const INITIAL_BP = JSON.parse(blueprintElement.textContent);
   const DEFAULT_VIEW = document.body.dataset.startView;
@@ -1081,7 +1434,7 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
       type: "morph:snapshot",
       requestId: event.data.requestId,
       blueprint: cloneState(),
-      view: flatView ? "2d" : "3d",
+      view: "3d",
     }}, event.origin === "null" ? "*" : event.origin);
   }});
 
@@ -1111,6 +1464,9 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
         const parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.layers) && Array.isArray(parsed.nodes)) {{
           if (!Array.isArray(parsed.models) || !parsed.models.length) parsed.models = JSON.parse(JSON.stringify(INITIAL_BP.models));
+          if (!parsed.title || !String(parsed.title).trim() || parsed.title === "测试自定义标题") {{
+            parsed.title = INITIAL_BP.title;
+          }}
           return parsed;
         }}
       }}
@@ -1141,8 +1497,6 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
   function applyThemeClass() {{
     document.body.classList.remove("theme-dark", "theme-clueboard");
     if (state.theme === "dark") document.body.classList.add("theme-dark");
-    else if (state.theme === "clueboard") document.body.classList.add("theme-clueboard");
-    document.getElementById("btn-clue-mode").classList.toggle("clue-active", state.theme === "clueboard");
   }}
   applyThemeClass();
 
@@ -1154,20 +1508,19 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
   let linkSourceId = null;
   let diagMode = false;
   let onlyPinned = false;
+  let linkDensity = "backbone"; // "backbone" (clean spine) | "all" | "selected"
   let presMode = false;
   let presSteps = [];
   let presIdx = 0;
   let presTimer = null;
   let presHighlightSet = null;
   let exportFormat = "md";
-  let flatView = DEFAULT_VIEW === "2d";
   if (isEmbedded) document.getElementById("save-badge").textContent = "预览中 · 可导出";
 
   // ================= ON-DEMAND GPU-LIGHT RENDER SCHEDULER =================
   let needsRender = true;
   let rafActive = false;
   function wakeRender() {{
-    if (flatView) return;
     needsRender = true;
     if (!rafActive) {{
       rafActive = true;
@@ -1198,6 +1551,9 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
     if (!historyStack.length) return;
     redoStack.push(cloneState());
     state = historyStack.pop();
+    computeModelSlots();
+    towerYaw = state.models.map(m => Number(m.yaw) || 0);
+    towerDesiredYaw = towerYaw.slice();
     syncLayerVisLength();
     populateSelectors();
     buildLayerChips();
@@ -1206,6 +1562,7 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
     applyThemeClass();
     syncSceneTheme();
     syncModeUI();
+    syncTitleUI();
     syncUndoRedoButtons();
     persistState();
     rebuildAll();
@@ -1214,6 +1571,9 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
     if (!redoStack.length) return;
     historyStack.push(cloneState());
     state = redoStack.pop();
+    computeModelSlots();
+    towerYaw = state.models.map(m => Number(m.yaw) || 0);
+    towerDesiredYaw = towerYaw.slice();
     syncLayerVisLength();
     populateSelectors();
     buildLayerChips();
@@ -1222,6 +1582,7 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
     applyThemeClass();
     syncSceneTheme();
     syncModeUI();
+    syncTitleUI();
     syncUndoRedoButtons();
     persistState();
     rebuildAll();
@@ -1256,48 +1617,147 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
     return m.timeline_labels;
   }}
 
+  function ensureLayerRows() {{
+    state.layers.forEach((lyr, li) => {{
+      if (typeof lyr.row !== "number" || !Number.isFinite(lyr.row)) lyr.row = li;
+      if (typeof lyr.row_order !== "number" || !Number.isFinite(lyr.row_order)) lyr.row_order = 0;
+    }});
+  }}
+
+  function normalizeLayerRows() {{
+    ensureLayerRows();
+    const uniqueRows = Array.from(new Set(state.layers.map(l => l.row))).sort((a, b) => a - b);
+    const rowMap = new Map(uniqueRows.map((r, idx) => [r, idx]));
+    state.layers.forEach(l => {{ l.row = rowMap.get(l.row) || 0; }});
+    // Normalize row_order within each row
+    for (let r = 0; r < uniqueRows.length; r++) {{
+      const inRow = state.layers
+        .map((l, idx) => ({{ l, idx }}))
+        .filter(x => x.l.row === r)
+        .sort((a, b) => (a.l.row_order - b.l.row_order) || (a.idx - b.idx));
+      inRow.forEach((x, orderIdx) => {{ x.l.row_order = orderIdx; }});
+    }}
+  }}
+  normalizeLayerRows();
+
+  function getTotalLayerRows() {{
+    ensureLayerRows();
+    if (!state.layers.length) return 1;
+    return Math.max(1, ...state.layers.map(l => l.row + 1));
+  }}
+
+  function getOrderedLayerIndices() {{
+    ensureLayerRows();
+    return state.layers
+      .map((l, idx) => ({{ l, idx }}))
+      .sort((a, b) => (a.l.row - b.l.row) || (a.l.row_order - b.l.row_order) || (a.idx - b.idx))
+      .map(x => x.idx);
+  }}
+
+  function getLayerSlotWidth(mi, li) {{
+    const lNodes = state.nodes.filter(n => (n.model || 0) === mi && n.layer === li);
+    if (!lNodes.length) return 11.0;
+    const count = lNodes.length;
+    const widths = lNodes.map(n => (count >= 6 ? 2.6 : 3.35) + n.weight * 0.40);
+    const gap = count >= 6 ? 0.85 : 1.15;
+    return Math.max(11.0, widths.reduce((a, b) => a + b, 0) + gap * Math.max(0, count - 1) + 4.0);
+  }}
+
+  function getLayerSlotOffsetX(mi, li) {{
+    ensureLayerRows();
+    const lyr = state.layers[li];
+    if (!lyr) return 0;
+    const siblings = state.layers
+      .map((l, idx) => ({{ l, idx }}))
+      .filter(x => x.l.row === lyr.row)
+      .sort((a, b) => (a.l.row_order - b.l.row_order) || (a.idx - b.idx));
+    if (siblings.length <= 1) return 0;
+    const widths = siblings.map(s => getLayerSlotWidth(mi, s.idx));
+    const slotGap = 3.2;
+    const totalW = widths.reduce((a, b) => a + b, 0) + slotGap * (siblings.length - 1);
+    let cursor = -totalW / 2;
+    for (let i = 0; i < siblings.length; i++) {{
+      const center = cursor + widths[i] / 2;
+      if (siblings[i].idx === li) return Number(center.toFixed(2));
+      cursor += widths[i] + slotGap;
+    }}
+    return 0;
+  }}
+
   function computeDynamicLayerZ() {{
-    const layerCount = state.layers.length;
+    ensureLayerRows();
+    const totalRows = getTotalLayerRows();
     const isSchedule = state.workspace_mode === "schedule";
     const neededHalfDepth = [];
-    for (let li = 0; li < layerCount; li++) {{
+    for (let r = 0; r < totalRows; r++) {{
       let maxInSlot = 1;
-      for (let mi = 0; mi < state.models.length; mi++) {{
-        const lNodes = state.nodes.filter(n => (n.model || 0) === mi && n.layer === li);
-        if (!isSchedule) {{
-          maxInSlot = Math.max(maxInSlot, Math.ceil(lNodes.length / 4));
-        }} else {{
-          const counts = {{}};
-          lNodes.forEach(n => {{
-            const s = Math.max(1, Math.round(n.order || 1));
-            counts[s] = (counts[s] || 0) + 1;
-            maxInSlot = Math.max(maxInSlot, counts[s]);
-          }});
+      const rowLayers = state.layers.map((l, idx) => idx).filter(idx => state.layers[idx].row === r);
+      rowLayers.forEach(li => {{
+        for (let mi = 0; mi < state.models.length; mi++) {{
+          const lNodes = state.nodes.filter(n => (n.model || 0) === mi && n.layer === li);
+          if (!isSchedule) {{
+            maxInSlot = Math.max(maxInSlot, Math.ceil(lNodes.length / 4));
+          }} else {{
+            const counts = {{}};
+            lNodes.forEach(n => {{
+              const s = Math.max(1, Math.round(n.order || 1));
+              counts[s] = (counts[s] || 0) + 1;
+              maxInSlot = Math.max(maxInSlot, counts[s]);
+            }});
+          }}
         }}
-      }}
+      }});
       const zRows = maxInSlot >= 4 ? Math.ceil(maxInSlot / 2) : maxInSlot;
       neededHalfDepth.push(Math.max(2.5, (zRows * 3.0) / 2 + 1.1));
     }}
     const gapZ = 2.4;
     const centers = [];
     let cursorZ = 0;
-    for (let li = 0; li < layerCount; li++) {{
-      if (li === 0) centers.push(0);
-      else {{ cursorZ += neededHalfDepth[li - 1] + neededHalfDepth[li] + gapZ; centers.push(cursorZ); }}
+    for (let r = 0; r < totalRows; r++) {{
+      if (r === 0) centers.push(0);
+      else {{ cursorZ += neededHalfDepth[r - 1] + neededHalfDepth[r] + gapZ; centers.push(cursorZ); }}
     }}
     const midZ = centers.length ? (centers[0] + centers[centers.length - 1]) / 2 : 0;
     computedLayerZ = centers.map(z => Number((z - midZ).toFixed(2)));
   }}
 
-  function layerY(layerIdx) {{
-    const total = state.layers.length;
+  function getLayerOffset(mi, layerIdx) {{
+    const lyr = state.layers[layerIdx];
+    if (!lyr) return {{ x: 0, y: 0, z: 0 }};
+    const key = String(mi || 0);
+    if (lyr.model_offsets && lyr.model_offsets[key]) {{
+      const o = lyr.model_offsets[key];
+      return {{ x: Number(o.x) || 0, y: Number(o.y) || 0, z: Number(o.z) || 0 }};
+    }}
+    if ((mi || 0) === 0) {{
+      return {{ x: Number(lyr.offset_x) || 0, y: Number(lyr.offset_y) || 0, z: Number(lyr.offset_z) || 0 }};
+    }}
+    return {{ x: 0, y: 0, z: 0 }};
+  }}
+
+  function setLayerOffset(mi, layerIdx, x, y, z) {{
+    const lyr = state.layers[layerIdx];
+    if (!lyr) return;
+    if (!lyr.model_offsets || typeof lyr.model_offsets !== "object") lyr.model_offsets = {{}};
+    lyr.model_offsets[String(mi || 0)] = {{ x, y, z }};
+    if ((mi || 0) === 0) {{ lyr.offset_x = x; lyr.offset_y = y; lyr.offset_z = z; }}
+  }}
+
+  function layerY(layerIdx, modelIdx) {{
+    ensureLayerRows();
+    const totalRows = getTotalLayerRows();
+    const lyr = state.layers[layerIdx];
+    const row = lyr ? lyr.row : layerIdx;
     const baseStep = 6.2 * explodeFactor;
-    return ((total - 1) / 2 - layerIdx) * baseStep;
+    const off = getLayerOffset(modelIdx || 0, layerIdx);
+    return ((totalRows - 1) / 2 - row) * baseStep + off.y;
   }}
 
   function layerZOffset(layerIdx) {{
-    if (!computedLayerZ.length || layerIdx >= computedLayerZ.length) computeDynamicLayerZ();
-    return computedLayerZ[layerIdx] || 0;
+    ensureLayerRows();
+    const row = state.layers[layerIdx] ? state.layers[layerIdx].row : layerIdx;
+    if (!computedLayerZ.length || row >= computedLayerZ.length) computeDynamicLayerZ();
+    return computedLayerZ[row] || 0;
   }}
 
   function computeModelSlots() {{
@@ -1374,10 +1834,11 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
           const count = lNodes.length;
           if (!count) continue;
           const zBase = layerZOffset(li);
+          const slotOffX = getLayerSlotOffsetX(mi, li);
           const widths = lNodes.map(n => (count >= 6 ? 2.6 : 3.35) + n.weight * 0.40);
           const gap = count >= 6 ? 0.85 : 1.15;
           const totalW = widths.reduce((a, b) => a + b, 0) + gap * Math.max(0, count - 1);
-          let cursor = baseX - totalW / 2;
+          let cursor = baseX + slotOffX - totalW / 2;
           lNodes.forEach((n, idx) => {{
             const cx = cursor + widths[idx] / 2;
             cursor += widths[idx] + gap;
@@ -1410,7 +1871,7 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
       return false;
     }}
   }}
-  if (!flatView && !startRenderer()) flatView = true;
+  startRenderer();
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 1000);
@@ -1459,12 +1920,13 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
     const cx = modelCenterX[mi] || 0;
     const cz = modelCenterZ[mi] || 0;
     const yaw = towerYaw[mi] || 0;
-    const lx = (n.x || cx) - cx;
-    const lz = n.z || 0;
+    const off = getLayerOffset(mi, n.layer);
+    const lx = (n.x || cx) + off.x - cx;
+    const lz = (n.z || 0) + off.z;
     const c = Math.cos(yaw), s = Math.sin(yaw);
     return new THREE.Vector3(
       cx + lx * c + lz * s,
-      layerY(n.layer) + (yOffset || 0),
+      layerY(n.layer, mi) + (yOffset || 0),
       cz - lx * s + lz * c
     );
   }}
@@ -1498,17 +1960,20 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
 
   function computeTowerLayerBounds(mi, li) {{
     const lNodes = state.nodes.filter(n => (n.model || 0) === mi && n.layer === li);
-    const zCenter = layerZOffset(li);
-    const xCenter = modelCenterX[mi] || 0;
+    const off = getLayerOffset(mi, li);
+    const zCenter = layerZOffset(li) + off.z;
+    const xCenter = (modelCenterX[mi] || 0) + getLayerSlotOffsetX(mi, li) + off.x;
     if (!lNodes.length) {{
       return {{ cx: xCenter, cz: zCenter, w: 11, d: 4.8, minX: xCenter - 5.5, maxX: xCenter + 5.5, minZ: zCenter - 2.4, maxZ: zCenter + 2.4 }};
     }}
     let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
     lNodes.forEach(n => {{
-      minX = Math.min(minX, (n.x || xCenter) - 2.9);
-      maxX = Math.max(maxX, (n.x || xCenter) + 2.9);
-      minZ = Math.min(minZ, (n.z || zCenter) - 2.1);
-      maxZ = Math.max(maxZ, (n.z || zCenter) + 2.1);
+      const nx = (n.x || (modelCenterX[mi] || 0)) + off.x;
+      const nz = (n.z || layerZOffset(li)) + off.z;
+      minX = Math.min(minX, nx - 2.9);
+      maxX = Math.max(maxX, nx + 2.9);
+      minZ = Math.min(minZ, nz - 2.1);
+      maxZ = Math.max(maxZ, nz + 2.1);
     }});
     const cx = (minX + maxX) / 2, cz = (minZ + maxZ) / 2;
     const w = Math.max(9.5, maxX - minX), d = Math.max(4.6, maxZ - minZ);
@@ -1672,16 +2137,10 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
   function getLineage(nodeId) {{
     const upstream = new Set(), downstream = new Set();
     if (!nodeId) return {{ upstream, downstream }};
-    const qUp = [nodeId];
-    while (qUp.length) {{
-      const cur = qUp.shift();
-      state.links.forEach(lk => {{ if (lk.to === cur && !upstream.has(lk.from) && lk.from !== nodeId) {{ upstream.add(lk.from); qUp.push(lk.from); }} }});
-    }}
-    const qDown = [nodeId];
-    while (qDown.length) {{
-      const cur = qDown.shift();
-      state.links.forEach(lk => {{ if (lk.from === cur && !downstream.has(lk.to) && lk.to !== nodeId) {{ downstream.add(lk.to); qDown.push(lk.to); }} }});
-    }}
+    state.links.forEach(lk => {{
+      if (lk.to === nodeId && lk.from !== nodeId) upstream.add(lk.from);
+      if (lk.from === nodeId && lk.to !== nodeId) downstream.add(lk.to);
+    }});
     return {{ upstream, downstream }};
   }}
 
@@ -1752,15 +2211,106 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
     return isDark ? 0x8aa8c2 : 0x5c7c99; // support (blue)
   }}
 
+  const sharedHitMat = new THREE.MeshBasicMaterial({{ transparent: true, opacity: 0.0, depthWrite: false }});
+
+  function computeBackboneSet(nodeMap) {{
+    ensureLayerRows();
+    const backbone = new Set();
+    // Group candidate links by their deeper-row (child) endpoint to pick 1 primary parent spine per node
+    const byChild = new Map();
+    state.links.forEach(lk => {{
+      const a = nodeMap[lk.from], b = nodeMap[lk.to];
+      if (!a || !b) return;
+      if (lk.user_annotated) {{ backbone.add(lk); return; }}
+      const ra = state.layers[a.layer] ? state.layers[a.layer].row : a.layer;
+      const rb = state.layers[b.layer] ? state.layers[b.layer].row : b.layer;
+      if (ra === rb) {{
+        // Keep L0 top-level narrative flow in backbone
+        if (ra === 0) backbone.add(lk);
+        return;
+      }}
+      const child = ra > rb ? a : b;
+      const parent = ra > rb ? b : a;
+      const rowGap = Math.abs(ra - rb);
+      const dx = Math.abs((a.x || 0) - (b.x || 0));
+      const score = (rowGap === 1 ? 1000 : (200 - rowGap * 60)) + (parent.weight || 3) * 18 - dx * 2.2 + (lk.kind === "verified" ? 12 : 0);
+      const list = byChild.get(child.id) || [];
+      list.push({{ lk, score }});
+      byChild.set(child.id, list);
+    }});
+    byChild.forEach(list => {{
+      list.sort((x, y) => y.score - x.score);
+      if (list.length) backbone.add(list[0].lk);
+    }});
+    return backbone;
+  }}
+
+  function buildArchitecturalCurve(lk, idx, a, b, p1, p2, baseMid, crossModel) {{
+    const cmode = lk.curve_mode || "auto";
+    if (cmode === "straight") {{
+      return new THREE.LineCurve3(p1, p2);
+    }}
+    if (cmode === "curved") {{
+      const bx = Number(lk.bend_x) || 0, by = Number(lk.bend_y) || 0, bz = Number(lk.bend_z) || 0;
+      const hasBend = Math.hypot(bx, by, bz) > 0.05;
+      const mid = baseMid.clone();
+      if (hasBend) {{ mid.x += bx; mid.y += by; mid.z += bz; }}
+      else {{ mid.y += crossModel ? 2.2 : 1.5; mid.z += crossModel ? 1.8 : 1.1; }}
+      return new THREE.CatmullRomCurve3([p1, mid, p2]);
+    }}
+    if (crossModel) {{
+      const c1 = new THREE.Vector3(p1.x, p1.y + 2.4, p1.z + 1.6);
+      const c2 = new THREE.Vector3(p2.x, p2.y + 2.4, p2.z + 1.6);
+      return new THREE.CubicBezierCurve3(p1, c1, c2, p2);
+    }}
+    const ra = state.layers[a.layer] ? state.layers[a.layer].row : a.layer;
+    const rb = state.layers[b.layer] ? state.layers[b.layer].row : b.layer;
+    const rowGap = Math.abs(ra - rb);
+    if (rowGap === 0) {{
+      // Same-layer clean low arch parallel to deck
+      const liftY = 1.15;
+      const zLane = (idx % 2 === 0 ? 0.55 : -0.55);
+      const c1 = new THREE.Vector3(p1.x + (p2.x - p1.x) * 0.30, p1.y + liftY, p1.z + zLane);
+      const c2 = new THREE.Vector3(p1.x + (p2.x - p1.x) * 0.70, p2.y + liftY, p2.z + zLane);
+      return new THREE.CubicBezierCurve3(p1, c1, c2, p2);
+    }}
+    if (rowGap === 1) {{
+      // Adjacent-layer architectural S-curve with smooth hub convergence (Edge Bundling!)
+      const dy = p2.y - p1.y;
+      const c1 = new THREE.Vector3(
+        p1.x + (p2.x - p1.x) * 0.16,
+        p1.y + dy * 0.48,
+        p1.z + (p2.z - p1.z) * 0.20
+      );
+      const c2 = new THREE.Vector3(
+        p2.x - (p2.x - p1.x) * 0.08,
+        p1.y + dy * 0.72,
+        p2.z - (p2.z - p1.z) * 0.12
+      );
+      return new THREE.CubicBezierCurve3(p1, c1, c2, p2);
+    }}
+    // Skip-layer long jump (e.g. L3 -> L0): gracefully route around the outer side so it never slices through middle decks!
+    const mi = a.model || 0;
+    const cxModel = modelCenterX[mi] || 0;
+    const sideSign = ((p1.x + p2.x) * 0.5 - cxModel) >= 0 ? 1 : -1;
+    const outerOffset = sideSign * (4.2 + rowGap * 1.1);
+    const dy = p2.y - p1.y;
+    const c1 = new THREE.Vector3(p1.x + outerOffset * 0.75, p1.y + dy * 0.32, p1.z + 1.4);
+    const c2 = new THREE.Vector3(p2.x + outerOffset * 0.65, p1.y + dy * 0.70, p2.z + 1.4);
+    return new THREE.CubicBezierCurve3(p1, c1, c2, p2);
+  }}
+
   function rebuildLinksOnly() {{
     clearGroup(linkGroup);
     linkMidpointsForLabels = [];
+    linkHitMeshes = [];
 
     const isDark = state.theme === "dark";
     const isClue = state.theme === "clueboard";
     const lineage = getLineage(selectedId);
     const nodeMap = {{}};
     state.nodes.forEach(n => {{ nodeMap[n.id] = n; }});
+    const backboneSet = computeBackboneSet(nodeMap);
 
     state.links.forEach((lk, idx) => {{
       const a = nodeMap[lk.from], b = nodeMap[lk.to];
@@ -1768,33 +2318,29 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
 
       const p1 = getNodeWorldPos(a, 0.34);
       const p2 = getNodeWorldPos(b, 0.34);
-      const mid = new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5);
+      const baseMid = new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5);
       const crossModel = (a.model || 0) !== (b.model || 0);
-      if (crossModel) {{
-        mid.y += 2.2;
-        mid.z += 1.8;
-      }} else if (a.layer === b.layer) {{
-        mid.y += 1.4;
-        mid.z += (idx % 2 === 0 ? 0.95 : -0.95);
-      }} else {{
-        mid.z += ((p2.x - p1.x) >= 0 ? 1.0 : -1.0);
-      }}
-      const curve = new THREE.CatmullRomCurve3([p1, mid, p2]);
+      const cmode = lk.curve_mode || "auto";
+      const curve = buildArchitecturalCurve(lk, idx, a, b, p1, p2, baseMid, crossModel);
 
       const isDirectUp = selectedId && lk.to === selectedId;
       const isDirectDown = selectedId && lk.from === selectedId;
-      const isChainUp = selectedId && (lineage.upstream.has(lk.from) && (lineage.upstream.has(lk.to) || lk.to === selectedId));
-      const isChainDown = selectedId && ((lineage.downstream.has(lk.from) || lk.from === selectedId) && lineage.downstream.has(lk.to));
       const isPresLink = presHighlightSet && presHighlightSet.has(lk.from) && presHighlightSet.has(lk.to);
       const isPinnedLink = onlyPinned && (a.pinned || b.pinned);
-      const isHighlighted = isPresLink || isPinnedLink || isDirectUp || isDirectDown || isChainUp || isChainDown;
+      const isHighlighted = isPresLink || isPinnedLink || isDirectUp || isDirectDown;
+      const isBackbone = backboneSet.has(lk);
       const isDim = (presHighlightSet && !isPresLink) || (!presHighlightSet && onlyPinned && !isPinnedLink) || (!presHighlightSet && !onlyPinned && selectedId && !isHighlighted);
 
-      const colHex = clueHex(lk.kind, isDark, isClue);
-      const opacity = isDim ? 0.13 : (isHighlighted || crossModel ? 0.94 : (isClue ? 0.82 : 0.68));
+      // Progressive Disclosure: in "selected" mode hide non-highlighted; in "backbone" mode whisper secondary cross-links!
+      if (linkDensity === "selected" && !isHighlighted && !lk.user_annotated) return;
+      const isWhisper = !isHighlighted && !isDim && linkDensity === "backbone" && !isBackbone && !crossModel;
+
+      const customHex = (lk.color && /^#[0-9a-fA-F]{{6}}$/.test(lk.color)) ? parseInt(lk.color.slice(1), 16) : null;
+      const colHex = customHex !== null ? customHex : clueHex(lk.kind, isDark, isClue);
+      const opacity = isDim ? 0.08 : (isHighlighted ? 0.96 : (isWhisper ? 0.10 : (isBackbone || crossModel ? 0.84 : 0.42)));
 
       if (lk.kind === "hypothesis") {{
-        const pts = curve.getPoints(32);
+        const pts = curve.getPoints(28);
         const dLine = new THREE.Line(
           new THREE.BufferGeometry().setFromPoints(pts),
           new THREE.LineDashedMaterial({{ color: colHex, dashSize: 0.65, gapSize: 0.35, transparent: true, opacity }})
@@ -1802,33 +2348,46 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
         dLine.computeLineDistances();
         linkGroup.add(dLine);
       }} else {{
-        const tubeR = isHighlighted ? 0.082 : (crossModel ? 0.058 : 0.040);
+        const tubeR = isHighlighted ? 0.080 : (isWhisper ? 0.018 : (isBackbone || crossModel ? 0.056 : 0.030));
         linkGroup.add(new THREE.Mesh(
-          new THREE.TubeGeometry(curve, 22, tubeR, 6, false),
+          new THREE.TubeGeometry(curve, cmode === "straight" ? 4 : 24, tubeR, 6, false),
           new THREE.MeshBasicMaterial({{ color: colHex, transparent: true, opacity }})
         ));
       }}
 
-      const arrowT = crossModel ? 0.56 : 0.68;
-      const cone = new THREE.Mesh(
-        isHighlighted || crossModel ? sharedConeLarge : sharedConeSmall,
-        new THREE.MeshBasicMaterial({{ color: colHex, transparent: true, opacity: isDim ? 0.14 : 0.96 }})
+      // Invisible wider hit-tube so EVERY visible 3D line can be clicked to annotate or dragged to bend!
+      const hitTube = new THREE.Mesh(
+        new THREE.TubeGeometry(curve, cmode === "straight" ? 4 : 14, 0.26, 5, false),
+        sharedHitMat
       );
-      cone.position.copy(curve.getPoint(arrowT));
-      cone.quaternion.setFromUnitVectors(UP_VEC, curve.getTangent(arrowT).normalize());
-      linkGroup.add(cone);
+      hitTube.userData = {{ linkRef: lk, baseMid: baseMid.clone() }};
+      linkGroup.add(hitTube);
+      linkHitMeshes.push(hitTube);
 
-      if ((isHighlighted || crossModel) && lk.label) {{
+      if (!isWhisper) {{
+        const arrowT = crossModel ? 0.56 : 0.58;
+        const cone = new THREE.Mesh(
+          isHighlighted || crossModel ? sharedConeLarge : sharedConeSmall,
+          new THREE.MeshBasicMaterial({{ color: colHex, transparent: true, opacity: isDim ? 0.10 : 0.96 }})
+        );
+        cone.position.copy(curve.getPoint(arrowT));
+        cone.quaternion.setFromUnitVectors(UP_VEC, curve.getTangent(arrowT).normalize());
+        linkGroup.add(cone);
+      }}
+
+      if ((isHighlighted || crossModel || lk.user_annotated || (isBackbone && !isDim)) && lk.label) {{
         linkMidpointsForLabels.push({{
-          pos: curve.getPoint(0.45),
+          pos: curve.getPoint(0.46),
           label: lk.label,
           color: "#" + new THREE.Color(colHex).getHexString(),
+          linkRef: lk,
         }});
       }}
     }});
   }}
 
   function rebuild3DGeometry() {{
+    computeModelSlots();
     syncTowerYawArrays();
     clearGroup(deckGroup);
     clearGroup(anchorGroup);
@@ -1836,6 +2395,7 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
     towerDeckGroups = [];
     towerAnchorGroups = [];
     deckAnchorsForLabels = [];
+    deckHitMeshes = [];
     towerAnchorsForLabels = [];
     linkMidpointsForLabels = [];
     timelineTickAnchors = [];
@@ -1861,7 +2421,7 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
       anchorGroup.add(tAnchor);
       towerAnchorGroups.push(tAnchor);
 
-      const topY = layerY(0);
+      const topY = layerY(0, mi);
       const topB = computeTowerLayerBounds(mi, 0);
       towerAnchorsForLabels.push({{
         modelIdx: mi,
@@ -1872,10 +2432,10 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
       }});
 
       let bottomMaxZ = 4.0;
-      let bottomMinY = layerY(state.layers.length - 1);
+      let bottomMinY = layerY(state.layers.length - 1, mi);
       state.layers.forEach((lyr, li) => {{
         if (!layerVisible[li]) return;
-        const y = layerY(li);
+        const y = layerY(li, mi);
         const b = computeTowerLayerBounds(mi, li);
         bottomMaxZ = Math.max(bottomMaxZ, b.maxZ);
         bottomMinY = Math.min(bottomMinY, y);
@@ -1892,7 +2452,9 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
           }})
         );
         slab.position.set(b.cx - cxModel, y - 0.09, b.cz);
+        slab.userData = {{ layerIdx: li, modelIdx: mi }};
         tDeck.add(slab);
+        deckHitMeshes.push(slab);
 
         const frame = new THREE.LineSegments(
           new THREE.EdgesGeometry(slabGeo),
@@ -1923,31 +2485,39 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
         }}
       }});
 
-      // Per-Tower Customizable Date X-Axis (mounted inside tDeck so it rotates & moves WITH the tower!)
+      // Per-Tower Independent Schedule Axis (decoupled from layer drag; freely addable, movable & stretchable!)
       if (isSchedule || mod.show_axis) {{
         const mTimeline = getModelTimeline(mi);
         const mNodes = state.nodes.filter(n => (n.model || 0) === mi);
         const maxOrder = Math.max(mTimeline.length, ...mNodes.map(n => Math.round(n.order || 1)));
-        const colStep = state.models.length > 1 ? 5.2 : currentColStep;
-        const totalSpan = Math.max(8, (maxOrder - 1) * colStep);
-        const axisY = bottomMinY - 0.65;
-        const axisZ = bottomMaxZ + 1.35;
+        const axScale = Math.max(0.45, Math.min(3.5, Number(mod.axis_scale) || 1.0));
+        const axOffX = Number(mod.axis_off_x) || 0;
+        const axOffY = Number(mod.axis_off_y) || 0;
+        const axOffZ = Number(mod.axis_off_z) || 0;
+        const colStep = (state.models.length > 1 ? 5.2 : currentColStep) * axScale;
+        const totalSpan = Math.max(8 * axScale, (maxOrder - 1) * colStep);
+        const totalRows = getTotalLayerRows();
+        const baseAxisY = -((totalRows - 1) / 2) * 6.2 * explodeFactor - 0.85;
+        const baseAxisZ = (computedLayerZ.length ? computedLayerZ[computedLayerZ.length - 1] : 0) + 4.4;
+        const axisY = baseAxisY + axOffY;
+        const axisZ = baseAxisZ + axOffZ;
         const axisCol = new THREE.Color(state.models.length > 1 ? mod.color : (isDark ? "#8ca3b8" : "#6b8199"));
 
         tDeck.add(new THREE.Line(
           new THREE.BufferGeometry().setFromPoints([
-            new THREE.Vector3(-totalSpan / 2 - 1.6, axisY, axisZ),
-            new THREE.Vector3(totalSpan / 2 + 2.0, axisY, axisZ),
+            new THREE.Vector3(axOffX - totalSpan / 2 - 1.6, axisY, axisZ),
+            new THREE.Vector3(axOffX + totalSpan / 2 + 2.0, axisY, axisZ),
           ]),
           new THREE.LineBasicMaterial({{ color: axisCol, transparent: true, opacity: 0.78 }})
         ));
         const tip = new THREE.Mesh(sharedConeLarge, new THREE.MeshBasicMaterial({{ color: axisCol }}));
-        tip.position.set(totalSpan / 2 + 2.1, axisY, axisZ);
+        tip.position.set(axOffX + totalSpan / 2 + 2.1, axisY, axisZ);
         tip.rotation.z = -Math.PI / 2;
         tDeck.add(tip);
 
+        timelineTickAnchors.push({{ modelIdx: mi, idx: -2, localX: axOffX - totalSpan / 2 - 2.6, worldY: axisY - 0.42, localZ: axisZ + 0.35, label: "✥ 移轴", isMoveAxis: true }});
         for (let i = 1; i <= maxOrder; i++) {{
-          const tx = -totalSpan / 2 + (i - 1) * colStep;
+          const tx = axOffX - totalSpan / 2 + (i - 1) * colStep;
           const lbl = mTimeline[i - 1] || `阶段 ${{i}}`;
           tDeck.add(new THREE.Line(
             new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(tx, axisY - 0.22, axisZ), new THREE.Vector3(tx, axisY + 0.22, axisZ)]),
@@ -1955,7 +2525,8 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
           ));
           timelineTickAnchors.push({{ modelIdx: mi, idx: i - 1, localX: tx, worldY: axisY - 0.42, localZ: axisZ + 0.35, label: lbl, isAdd: false }});
         }}
-        timelineTickAnchors.push({{ modelIdx: mi, idx: -1, localX: totalSpan / 2 + 3.2, worldY: axisY - 0.42, localZ: axisZ + 0.35, label: "＋ 日期", isAdd: true }});
+        timelineTickAnchors.push({{ modelIdx: mi, idx: -1, localX: axOffX + totalSpan / 2 + 3.0, worldY: axisY - 0.42, localZ: axisZ + 0.35, label: "＋ 日期", isAdd: true }});
+        timelineTickAnchors.push({{ modelIdx: mi, idx: -3, localX: axOffX + totalSpan / 2 + 5.6, worldY: axisY - 0.42, localZ: axisZ + 0.35, label: "↔ 拉长", isStretchAxis: true }});
       }}
     }});
 
@@ -1966,8 +2537,8 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
       const cxModel = modelCenterX[mi] || 0;
       const targetGrp = towerAnchorGroups[mi] || anchorGroup;
       const lyr = state.layers[n.layer] || {{ color: MORANDI[0] }};
-      const baseCol = new THREE.Color(lyr.color || MORANDI[n.layer % MORANDI.length]);
-      const y = layerY(n.layer);
+      const baseCol = new THREE.Color(n.color || lyr.color || MORANDI[n.layer % MORANDI.length]);
+      const y = layerY(n.layer, mi);
 
       const isSel = n.id === selectedId;
       const isUp = lineage.upstream.has(n.id);
@@ -1992,7 +2563,10 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
         new THREE.BoxGeometry(padW, padH, padD),
         new THREE.MeshLambertMaterial({{ color: accentCol, transparent: true, opacity: isDim ? 0.16 : 0.88 }})
       );
-      pad.position.set(n.x - cxModel, y + padH / 2, n.z);
+      const offNode = getLayerOffset(mi, n.layer);
+      const offXNode = offNode.x;
+      const offZNode = offNode.z;
+      pad.position.set(n.x + offXNode - cxModel, y + padH / 2, n.z + offZNode);
       targetGrp.add(pad);
 
       const pinColor = isPinned ? 0xc49a45 : (isClue ? 0xb83b33 : accentCol);
@@ -2000,17 +2574,18 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
         sharedPinGeo,
         new THREE.MeshBasicMaterial({{ color: pinColor, transparent: true, opacity: isDim ? 0.2 : 0.96 }})
       );
-      pin.position.set(n.x - cxModel, y + padH + 0.18, n.z);
+      pin.position.set(n.x + offXNode - cxModel, y + padH + 0.18, n.z + offZNode);
       targetGrp.add(pin);
 
-      if (isSel || isUp || isDown || dFlag || inPres || isPinned) {{
-        const ringGeo = new THREE.RingGeometry(padW * 0.58, padW * 0.76, 24);
+      if (isPinned || dFlag) {{
+        const ringGeo = new THREE.RingGeometry(padW * 0.58, padW * 0.78, 28);
         ringGeo.rotateX(-Math.PI / 2);
+        const ringColor = isPinned ? new THREE.Color(0xc49a45) : accentCol;
         const ring = new THREE.Mesh(
           ringGeo,
-          new THREE.MeshBasicMaterial({{ color: accentCol, side: THREE.DoubleSide, transparent: true, opacity: (dFlag || isPinned) ? 0.72 : 0.45 }})
+          new THREE.MeshBasicMaterial({{ color: ringColor, side: THREE.DoubleSide, transparent: true, opacity: 0.78 }})
         );
-        ring.position.set(n.x - cxModel, y + 0.04, n.z);
+        ring.position.set(n.x + offXNode - cxModel, y + 0.04, n.z + offZNode);
         targetGrp.add(ring);
       }}
     }});
@@ -2070,7 +2645,7 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
       const spinHandle = document.createElement("button");
       spinHandle.type = "button";
       spinHandle.className = "tower-spin-handle";
-      const deg = Math.round(((towerDesiredYaw[mi] || 0) * 180 / Math.PI) % 360);
+      const deg = ((Math.round((towerDesiredYaw[mi] || 0) * 180 / Math.PI) % 360) + 360) % 360;
       spinHandle.textContent = deg ? `⟳ ${{deg}}°` : "⟳ 旋转";
       spinHandle.title = "左右拖动即可单独 360° 旋转此模型（其他模型保持不动）；双击归零";
 
@@ -2087,8 +2662,8 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
           const dx = ev.clientX - spinDownX;
           towerDesiredYaw[mi] = spinStartYaw + dx * 0.012;
           state.models[mi].yaw = Number(towerDesiredYaw[mi].toFixed(3));
-          const curDeg = Math.round(((towerDesiredYaw[mi] || 0) * 180 / Math.PI) % 360);
-          spinHandle.textContent = `⟳ ${{curDeg}}°`;
+          const curDeg = ((Math.round((towerDesiredYaw[mi] || 0) * 180 / Math.PI) % 360) + 360) % 360;
+          spinHandle.textContent = curDeg ? `⟳ ${{curDeg}}°` : "⟳ 旋转";
           wakeRender();
         }};
         const onUp = () => {{
@@ -2116,24 +2691,36 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
       moveHandle.textContent = "✥ 移动";
       moveHandle.title = "按住自由拖动整座 3D 模型塔在空间中任意部署位置";
       moveHandle.addEventListener("pointerdown", e => {{
+        if (e.button !== 0) return;
         e.stopPropagation();
-        const py = layerY(0);
-        const p0 = screenToFloor(e.clientX, e.clientY, py);
-        if (!p0) return;
+        e.preventDefault();
         pushHistory();
+        const startX = e.clientX, startY = e.clientY;
         const startPosX = modelCenterX[mi] || 0;
         const startPosZ = modelCenterZ[mi] || 0;
+        const anchorW = new THREE.Vector3(startPosX, layerY(0, mi), startPosZ);
+        const distToTower = Math.max(8, camera.position.distanceTo(anchorW));
+        const unitsPerPx = (2 * distToTower * Math.tan((camera.fov * Math.PI) / 360)) / Math.max(1, window.innerHeight);
+        const camForward = new THREE.Vector3();
+        camera.getWorldDirection(camForward);
+        const camRight = camForward.clone().cross(camera.up).normalize();
+        const camFwdXZ = new THREE.Vector3(camForward.x, 0, camForward.z);
+        if (camFwdXZ.lengthSq() > 1e-4) camFwdXZ.normalize();
+        else camFwdXZ.set(0, 0, -1);
+
         const startNodeCoords = state.nodes
           .filter(n => (n.model || 0) === mi)
-          .map(n => ({{ n, dx: n.x - startPosX }}));
+          .map(n => ({{ n, dx: (typeof n.x === "number" ? n.x : startPosX) - startPosX }}));
         moveHandle.classList.add("moving");
         moveHandle.setPointerCapture(e.pointerId);
 
         const onMove = ev => {{
-          const pt = screenToFloor(ev.clientX, ev.clientY, py);
-          if (!pt) return;
-          const nextX = Number(Math.max(-220, Math.min(220, startPosX + (pt.x - p0.x))).toFixed(2));
-          const nextZ = Number(Math.max(-220, Math.min(220, startPosZ + (pt.z - p0.z))).toFixed(2));
+          const dxPx = ev.clientX - startX;
+          const dyPx = ev.clientY - startY;
+          const worldDx = (camRight.x * dxPx + camFwdXZ.x * (-dyPx)) * unitsPerPx;
+          const worldDz = (camRight.z * dxPx + camFwdXZ.z * (-dyPx)) * unitsPerPx;
+          const nextX = Number(Math.max(-220, Math.min(220, startPosX + worldDx)).toFixed(2));
+          const nextZ = Number(Math.max(-220, Math.min(220, startPosZ + worldDz)).toFixed(2));
           modelCenterX[mi] = nextX;
           modelCenterZ[mi] = nextZ;
           state.models[mi].posX = nextX;
@@ -2149,14 +2736,34 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
           moveHandle.classList.remove("moving");
           moveHandle.removeEventListener("pointermove", onMove);
           moveHandle.removeEventListener("pointerup", onUp);
+          moveHandle.removeEventListener("pointercancel", onUp);
           persistState();
           rebuildAll();
         }};
         moveHandle.addEventListener("pointermove", onMove);
         moveHandle.addEventListener("pointerup", onUp);
+        moveHandle.addEventListener("pointercancel", onUp);
       }});
 
-      el.append(focusBtn, moveHandle, spinHandle);
+      const axisToggleBtn = document.createElement("button");
+      axisToggleBtn.type = "button";
+      axisToggleBtn.className = "tower-move-handle" + (item.model.show_axis ? " moving" : "");
+      axisToggleBtn.textContent = item.model.show_axis ? "📅 计划线" : "📅 +计划线";
+      axisToggleBtn.title = item.model.show_axis ? "点击隐藏当前模型的底部计划线" : "为当前模型添加一条可自由移动与拉长的 3D 计划线";
+      axisToggleBtn.addEventListener("pointerdown", e => e.stopPropagation());
+      axisToggleBtn.addEventListener("click", e => {{
+        e.stopPropagation();
+        pushHistory();
+        const mod = state.models[mi];
+        mod.show_axis = !mod.show_axis;
+        if (mod.show_axis && (!Array.isArray(mod.timeline_labels) || !mod.timeline_labels.length)) {{
+          mod.timeline_labels = ["阶段 1", "阶段 2", "阶段 3", "阶段 4"];
+        }}
+        persistState();
+        rebuildAll();
+      }});
+
+      el.append(focusBtn, moveHandle, spinHandle, axisToggleBtn);
       if (Math.abs(towerDesiredYaw[mi] || 0) > 0.02) {{
         const rst = document.createElement("button");
         rst.type = "button";
@@ -2195,32 +2802,107 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
       layerTagEls.set(li, el);
     }});
 
-    // Timeline Ticks (Per-Tower!)
+    // Timeline Ticks + Free Move Axis + Stretch Axis Handles!
     timelineTickAnchors.forEach(item => {{
       const el = document.createElement("button");
       el.type = "button";
-      el.className = "time-tick-tag" + (item.isAdd ? " add-tick" : "");
-      el.textContent = item.isAdd ? item.label : `${{item.label}} ✎`;
-      el.title = item.isAdd ? "为当前模型新增一个日期/阶段" : "点击自定义日期或修改阶段名称";
-      el.addEventListener("click", e => {{
-        e.stopPropagation();
-        activeTimelineModelIdx = item.modelIdx || 0;
-        if (item.isAdd) addTimelinePhase(activeTimelineModelIdx);
-        else openTimelineManager(activeTimelineModelIdx, item.idx);
-      }});
+      const mi = item.modelIdx || 0;
+      if (item.isMoveAxis) {{
+        el.className = "time-tick-tag move-axis-tick";
+        el.textContent = item.label;
+        el.title = "按住自由拖动这条计划线在 3D 空间任意位置";
+        el.addEventListener("pointerdown", e => {{
+          e.stopPropagation();
+          const mod = state.models[mi];
+          if (!mod) return;
+          const anchorW = getTowerLocalToWorld(mi, item.localX, item.worldY, item.localZ);
+          const startHit = screenToCameraPlane(e.clientX, e.clientY, anchorW);
+          if (!startHit) return;
+          pushHistory();
+          const sOx = Number(mod.axis_off_x) || 0;
+          const sOy = Number(mod.axis_off_y) || 0;
+          const sOz = Number(mod.axis_off_z) || 0;
+          el.setPointerCapture(e.pointerId);
+          const onMove = ev => {{
+            const curHit = screenToCameraPlane(ev.clientX, ev.clientY, anchorW);
+            if (!curHit) return;
+            const wdx = curHit.x - startHit.x, wdy = curHit.y - startHit.y, wdz = curHit.z - startHit.z;
+            const yaw = towerYaw[mi] || 0;
+            const c = Math.cos(-yaw), s = Math.sin(-yaw);
+            const ldx = wdx * c + wdz * s;
+            const ldz = -wdx * s + wdz * c;
+            mod.axis_off_x = Number(Math.max(-90, Math.min(90, sOx + ldx)).toFixed(2));
+            mod.axis_off_y = Number(Math.max(-45, Math.min(45, sOy + wdy)).toFixed(2));
+            mod.axis_off_z = Number(Math.max(-90, Math.min(90, sOz + ldz)).toFixed(2));
+            rebuild3DGeometry();
+            timeTickEls.forEach((te, ti) => {{ if (timelineTickAnchors[ti]) te.item = timelineTickAnchors[ti]; }});
+            wakeRender();
+          }};
+          const onUp = () => {{
+            el.removeEventListener("pointermove", onMove);
+            el.removeEventListener("pointerup", onUp);
+            persistState(); rebuildAll();
+          }};
+          el.addEventListener("pointermove", onMove);
+          el.addEventListener("pointerup", onUp);
+        }});
+      }} else if (item.isStretchAxis) {{
+        el.className = "time-tick-tag stretch-axis-tick";
+        el.textContent = item.label;
+        el.title = "按住左右拖动，自由拉长或缩短这条计划线";
+        el.addEventListener("pointerdown", e => {{
+          e.stopPropagation();
+          const mod = state.models[mi];
+          if (!mod) return;
+          pushHistory();
+          const startX = e.clientX;
+          const startScale = Math.max(0.45, Math.min(3.5, Number(mod.axis_scale) || 1.0));
+          el.setPointerCapture(e.pointerId);
+          const onMove = ev => {{
+            const dx = ev.clientX - startX;
+            mod.axis_scale = Number(Math.max(0.45, Math.min(3.5, startScale + dx * 0.0055)).toFixed(2));
+            rebuild3DGeometry();
+            timeTickEls.forEach((te, ti) => {{ if (timelineTickAnchors[ti]) te.item = timelineTickAnchors[ti]; }});
+            wakeRender();
+          }};
+          const onUp = () => {{
+            el.removeEventListener("pointermove", onMove);
+            el.removeEventListener("pointerup", onUp);
+            persistState(); rebuildAll();
+          }};
+          el.addEventListener("pointermove", onMove);
+          el.addEventListener("pointerup", onUp);
+        }});
+      }} else {{
+        el.className = "time-tick-tag" + (item.isAdd ? " add-tick" : "");
+        el.textContent = item.isAdd ? item.label : `${{item.label}} ✎`;
+        el.title = item.isAdd ? "为当前模型新增一个日期/阶段" : "点击自定义日期或修改阶段名称";
+        el.addEventListener("click", e => {{
+          e.stopPropagation();
+          activeTimelineModelIdx = mi;
+          if (item.isAdd) addTimelinePhase(activeTimelineModelIdx);
+          else openTimelineManager(activeTimelineModelIdx, item.idx);
+        }});
+      }}
       overlayStage.appendChild(el);
       timeTickEls.push({{ el, item }});
     }});
 
-    // Link Labels
+    // Link Labels (clickable to edit on-line annotation & Morandi color!)
     linkMidpointsForLabels.forEach(item => {{
       const el = document.createElement("div");
       el.className = "link-label-tag";
       el.style.borderColor = item.color;
       el.style.color = item.color;
       el.textContent = item.label;
+      el.title = "点击编辑线上注释或更换莫兰迪颜色";
+      el.addEventListener("pointerdown", ev => ev.stopPropagation());
+      el.addEventListener("click", ev => {{
+        ev.stopPropagation();
+        if (item.linkRef) openLinkPopover(item.linkRef, ev.clientX, ev.clientY);
+      }});
       overlayStage.appendChild(el);
-      linkTagEls.push({{ el, pos: item.pos }});
+      linkTagEls.push({{ el, pos: item.pos, linkRef: item.linkRef }});
     }});
 
     // Spatial Node Cards
@@ -2229,7 +2911,8 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
       const lyr = state.layers[n.layer] || {{ color: MORANDI[0], id: "L0" }};
       const el = document.createElement("div");
       el.className = `node-card w-${{n.weight}}`;
-      el.style.setProperty("--node-color", lyr.color || MORANDI[0]);
+      el.dataset.nodeId = n.id;
+      el.style.setProperty("--node-color", n.color || lyr.color || MORANDI[0]);
 
       const isSel = n.id === selectedId;
       const isUp = lineage.upstream.has(n.id);
@@ -2323,12 +3006,243 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
     return raycaster.ray.intersectPlane(dragPlane, hitPoint) ? hitPoint.clone() : null;
   }}
 
+  const linkDragSvg = document.getElementById("link-drag-svg");
+  const linkDragPath = document.getElementById("link-drag-path");
+  const linkPopoverEl = document.getElementById("link-popover");
+  const lpLabelInput = document.getElementById("lp-label-input");
+  const lpColorPickerEl = document.getElementById("lp-color-picker");
+
+  function closeLinkPopover() {{
+    linkPopoverEl.classList.remove("open");
+    editingLinkRef = null;
+  }}
+
+  function syncLinkShapeButtons(lk) {{
+    const isStraight = lk && lk.curve_mode === "straight";
+    document.getElementById("btn-lp-straight").classList.toggle("active", isStraight);
+    document.getElementById("btn-lp-curved").classList.toggle("active", !isStraight);
+  }}
+
+  function openLinkPopover(lk, screenX, screenY) {{
+    if (!lk) return;
+    editingLinkRef = lk;
+    lpLabelInput.value = lk.label || "";
+    syncLinkShapeButtons(lk);
+    const curCol = lk.color || (lk.kind === "risk" ? "#B8534B" : (lk.kind === "verified" ? "#6F8F83" : (lk.kind === "hypothesis" ? "#C49A45" : "#6B8199")));
+    const renderLpPicker = (activeHex) => {{
+      renderMorandiPicker(lpColorPickerEl, {{
+        value: activeHex,
+        onSelect: hex => {{
+          pushHistory();
+          lk.color = hex;
+          if (hex.toUpperCase() === "#B8534B") lk.kind = "risk";
+          else if (hex.toUpperCase() === "#6F8F83") lk.kind = "verified";
+          else if (hex.toUpperCase() === "#C49A45") lk.kind = "hypothesis";
+          else lk.kind = "support";
+          lk.user_annotated = true;
+          persistState();
+          rebuildAll();
+          renderLpPicker(hex);
+        }},
+      }});
+    }};
+    renderLpPicker(curCol);
+    const left = Math.max(16, Math.min(window.innerWidth - 312, (screenX || window.innerWidth / 2) - 148));
+    const top = Math.max(76, Math.min(window.innerHeight - 310, (screenY || window.innerHeight / 2) - 36));
+    linkPopoverEl.style.left = left + "px";
+    linkPopoverEl.style.top = top + "px";
+    linkPopoverEl.classList.add("open");
+    setTimeout(() => {{ lpLabelInput.focus(); lpLabelInput.select(); }}, 20);
+  }}
+
+  document.getElementById("btn-lp-straight").addEventListener("click", () => {{
+    if (!editingLinkRef) return;
+    pushHistory();
+    editingLinkRef.curve_mode = "straight";
+    editingLinkRef.bend_x = 0; editingLinkRef.bend_y = 0; editingLinkRef.bend_z = 0;
+    syncLinkShapeButtons(editingLinkRef);
+    persistState(); rebuildAll();
+  }});
+  document.getElementById("btn-lp-curved").addEventListener("click", () => {{
+    if (!editingLinkRef) return;
+    pushHistory();
+    editingLinkRef.curve_mode = "curved";
+    if (Math.hypot(editingLinkRef.bend_x || 0, editingLinkRef.bend_y || 0, editingLinkRef.bend_z || 0) < 0.1) {{
+      editingLinkRef.bend_x = 0; editingLinkRef.bend_y = 1.6; editingLinkRef.bend_z = 1.4;
+    }}
+    syncLinkShapeButtons(editingLinkRef);
+    persistState(); rebuildAll();
+  }});
+
+  function saveLinkPopover() {{
+    if (!editingLinkRef) return;
+    const nextLbl = lpLabelInput.value.trim();
+    pushHistory();
+    editingLinkRef.label = nextLbl || editingLinkRef.label || "关联";
+    editingLinkRef.user_annotated = true;
+    persistState();
+    rebuildAll();
+    closeLinkPopover();
+  }}
+
+  document.getElementById("btn-close-lp").addEventListener("click", closeLinkPopover);
+  document.getElementById("btn-lp-save").addEventListener("click", saveLinkPopover);
+  document.getElementById("btn-lp-delete").addEventListener("click", () => {{
+    if (!editingLinkRef) return;
+    pushHistory();
+    state.links = state.links.filter(item => item !== editingLinkRef);
+    closeLinkPopover();
+    persistState();
+    rebuildAll();
+    if (selectedId) renderInspectorLinks(selectedId);
+  }});
+  lpLabelInput.addEventListener("keydown", e => {{
+    e.stopPropagation();
+    if (e.key === "Enter") {{ e.preventDefault(); saveLinkPopover(); }}
+    else if (e.key === "Escape") closeLinkPopover();
+  }});
+
+  function screenToCameraPlane(clientX, clientY, anchorWorldPos) {{
+    const ndc = new THREE.Vector2((clientX / window.innerWidth) * 2 - 1, -(clientY / window.innerHeight) * 2 + 1);
+    raycaster.setFromCamera(ndc, camera);
+    const normal = new THREE.Vector3();
+    camera.getWorldDirection(normal);
+    const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(normal, anchorWorldPos);
+    const hit = new THREE.Vector3();
+    return raycaster.ray.intersectPlane(plane, hit) ? hit : null;
+  }}
+
+  function analyzeStroke(sx, sy, ex, ey, pts) {{
+    const dx = ex - sx, dy = ey - sy;
+    const len = Math.hypot(dx, dy);
+    if (len < 12 || !pts || pts.length < 3) return {{ isCurved: false, ctrlX: (sx + ex) / 2, ctrlY: (sy + ey) / 2 }};
+    const nx = -dy / len, ny = dx / len;
+    let maxAbs = 0, bestSigned = 0, apexX = (sx + ex) / 2, apexY = (sy + ey) / 2;
+    for (let i = 0; i < pts.length; i++) {{
+      const px = pts[i].x - sx, py = pts[i].y - sy;
+      const proj = (px * dx + py * dy) / (len * len);
+      if (proj < 0.08 || proj > 0.92) continue;
+      const dist = px * nx + py * ny;
+      if (Math.abs(dist) > maxAbs) {{
+        maxAbs = Math.abs(dist);
+        bestSigned = dist;
+        apexX = pts[i].x;
+        apexY = pts[i].y;
+      }}
+    }}
+    const isCurved = maxAbs >= 26 && (maxAbs / len) >= 0.11;
+    const midX = (sx + ex) / 2, midY = (sy + ey) / 2;
+    return {{
+      isCurved,
+      ctrlX: isCurved ? (midX + nx * bestSigned * 1.45) : midX,
+      ctrlY: isCurved ? (midY + ny * bestSigned * 1.45) : midY,
+      apexX,
+      apexY,
+    }};
+  }}
+
+  function createLinkBetween(srcId, dstId, popX, popY, strokeInfo) {{
+    if (!srcId || !dstId || srcId === dstId) return;
+    let existing = state.links.find(l => l.from === srcId && l.to === dstId);
+    if (!existing) {{
+      const isCurved = strokeInfo ? Boolean(strokeInfo.isCurved) : false;
+      let bendX = 0, bendY = 0, bendZ = 0;
+      if (isCurved && strokeInfo) {{
+        const a = state.nodes.find(n => n.id === srcId);
+        const b = state.nodes.find(n => n.id === dstId);
+        if (a && b) {{
+          const baseMid = new THREE.Vector3().addVectors(getNodeWorldPos(a, 0.34), getNodeWorldPos(b, 0.34)).multiplyScalar(0.5);
+          const apexWorld = screenToCameraPlane(strokeInfo.apexX, strokeInfo.apexY, baseMid);
+          if (apexWorld) {{
+            bendX = Number((apexWorld.x - baseMid.x).toFixed(2));
+            bendY = Number((apexWorld.y - baseMid.y).toFixed(2));
+            bendZ = Number((apexWorld.z - baseMid.z).toFixed(2));
+          }}
+        }}
+      }}
+      pushHistory();
+      existing = {{
+        from: srcId,
+        to: dstId,
+        label: "关联",
+        kind: activeLinkKind,
+        color: activeLinkColor,
+        curve_mode: isCurved ? "curved" : "straight",
+        bend_x: bendX,
+        bend_y: bendY,
+        bend_z: bendZ,
+        user_annotated: true,
+        source_ref: "",
+        source_quote: "",
+        source_kind: "unverified",
+      }};
+      state.links.push(existing);
+      persistState();
+    }}
+    linkSourceId = null;
+    rebuildAll();
+    openLinkPopover(existing, popX, popY);
+  }}
+
   function attachCardDragAndClick(el, node) {{
     let downX = 0, downY = 0, moved = false, snap = false, ox = 0, oz = 0;
     el.addEventListener("pointerdown", e => {{
       if (e.button !== 0) return;
       e.stopPropagation();
       downX = e.clientX; downY = e.clientY; moved = false; snap = false;
+
+      // In Clue-Line Mode: drag straight for a straight line, drag in an arc for a curved line!
+      if (linkMode) {{
+        const startRect = el.getBoundingClientRect();
+        const sx = startRect.left + startRect.width / 2;
+        const sy = startRect.top + startRect.height / 2;
+        const strokePts = [{{ x: sx, y: sy }}];
+        let hoveredCard = null;
+        let hoveredId = null;
+        let lastStroke = {{ isCurved: false, ctrlX: sx, ctrlY: sy, apexX: sx, apexY: sy }};
+        syncLinkBannerColorUI();
+
+        const onLinkMove = ev => {{
+          if (Math.hypot(ev.clientX - downX, ev.clientY - downY) > 7) moved = true;
+          if (!moved) return;
+          const prevPt = strokePts[strokePts.length - 1];
+          if (Math.hypot(ev.clientX - prevPt.x, ev.clientY - prevPt.y) > 6) {{
+            strokePts.push({{ x: ev.clientX, y: ev.clientY }});
+          }}
+          linkDragSvg.style.display = "block";
+          lastStroke = analyzeStroke(sx, sy, ev.clientX, ev.clientY, strokePts);
+          if (lastStroke.isCurved) {{
+            linkDragPath.setAttribute("d", `M ${{sx}} ${{sy}} Q ${{lastStroke.ctrlX.toFixed(1)}} ${{lastStroke.ctrlY.toFixed(1)}} ${{ev.clientX}} ${{ev.clientY}}`);
+          }} else {{
+            linkDragPath.setAttribute("d", `M ${{sx}} ${{sy}} L ${{ev.clientX}} ${{ev.clientY}}`);
+          }}
+
+          if (hoveredCard) hoveredCard.classList.remove("link-target-hover");
+          hoveredCard = null; hoveredId = null;
+          const under = document.elementFromPoint(ev.clientX, ev.clientY);
+          const card = under && under.closest ? under.closest(".node-card") : null;
+          if (card && card.dataset.nodeId && card.dataset.nodeId !== node.id) {{
+            hoveredCard = card;
+            hoveredId = card.dataset.nodeId;
+            hoveredCard.classList.add("link-target-hover");
+          }}
+        }};
+        const onLinkUp = ev => {{
+          window.removeEventListener("pointermove", onLinkMove);
+          window.removeEventListener("pointerup", onLinkUp);
+          linkDragSvg.style.display = "none";
+          if (hoveredCard) hoveredCard.classList.remove("link-target-hover");
+          if (moved && hoveredId) {{
+            createLinkBetween(node.id, hoveredId, (sx + ev.clientX) / 2, (sy + ev.clientY) / 2, lastStroke);
+          }} else if (!moved) {{
+            handleNodeClick(node.id, ev.clientX, ev.clientY);
+          }}
+        }};
+        window.addEventListener("pointermove", onLinkMove);
+        window.addEventListener("pointerup", onLinkUp);
+        return;
+      }}
+
       const py = layerY(node.layer) + 0.6;
       const p0 = screenToFloor(e.clientX, e.clientY, py);
       if (p0) {{
@@ -2365,32 +3279,20 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
     }});
   }}
 
-  function handleNodeClick(id) {{
+  function handleNodeClick(id, clickX, clickY) {{
     if (presMode) exitPresentation();
     if (linkMode) {{
       if (!linkSourceId) {{
         linkSourceId = id;
         const src = state.nodes.find(n => n.id === id);
-        document.getElementById("mode-banner-text").textContent = `已选起点「${{src ? src.title : id}}」→ 请点终点（可跨模型！）`;
+        document.getElementById("mode-banner-text").textContent = `已选起点「${{src ? src.title : id}}」→ 请点终点节点（也可直接按住拖到终点）`;
         rebuildAll();
       }} else if (linkSourceId === id) {{
         linkSourceId = null;
-        document.getElementById("mode-banner-text").textContent = "线索连线：请先点击「起点节点」（支持跨并行模型连线）";
+        document.getElementById("mode-banner-text").textContent = "线索连线：按住一个节点拖到另一个节点（或依次点击），松手即可写字注释";
         rebuildAll();
       }} else {{
-        const kind = document.getElementById("link-kind-select").value || "support";
-        const defaultLbl = kind === "risk" ? "关键卡点" : (kind === "verified" ? "闭环验证" : (kind === "hypothesis" ? "待证猜想" : "支撑依赖"));
-        const label = window.prompt("请输入这条 FBI 线索关系标签：", defaultLbl) || defaultLbl;
-        if (!state.links.some(l => l.from === linkSourceId && l.to === id)) {{
-          pushHistory();
-          state.links.push({{ from: linkSourceId, to: id, label: label.trim() || defaultLbl, kind }});
-          persistState();
-        }}
-        linkSourceId = null;
-        exitLinkMode();
-        selectedId = id;
-        rebuildAll();
-        openInspector(id);
+        createLinkBetween(linkSourceId, id, clickX || window.innerWidth / 2, clickY || window.innerHeight / 2);
       }}
       return;
     }}
@@ -2399,17 +3301,140 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
     openInspector(id);
   }}
 
-  // ================= CAMERA CONTROLS & GLOBAL CARD-HOVER ZOOM =================
+  // ================= CAMERA CONTROLS, 3D LINE CLICK/BEND, 3D DECK DRAG & GLOBAL ZOOM =================
   let isOrbiting = false, isPanning = false, prevX = 0, prevY = 0, camMoved = false;
+  let draggingLinkRef = null, draggingLinkBaseMid = null, draggingLinkMoved = false, draggingLinkSnap = false;
+  let draggingDeckLayerIdx = -1, draggingDeckModelIdx = 0, deckDragStartY = 0, deckDragStartX = 0, deckDragMoved = false, deckDragSnap = false;
+  let deckDragAnchorWorld = null, deckDragStartHit = null, deckStartOffX = 0, deckStartOffY = 0, deckStartOffZ = 0;
+
+  function hitTest3DLink(clientX, clientY) {{
+    if (!linkHitMeshes.length) return null;
+    const ndc = new THREE.Vector2((clientX / window.innerWidth) * 2 - 1, -(clientY / window.innerHeight) * 2 + 1);
+    raycaster.setFromCamera(ndc, camera);
+    const hits = raycaster.intersectObjects(linkHitMeshes, false);
+    if (!hits.length) return null;
+    return hits[0].object.userData || null;
+  }}
+
+  function hitTest3DDeck(clientX, clientY) {{
+    if (!deckHitMeshes.length) return null;
+    const ndc = new THREE.Vector2((clientX / window.innerWidth) * 2 - 1, -(clientY / window.innerHeight) * 2 + 1);
+    raycaster.setFromCamera(ndc, camera);
+    const hits = raycaster.intersectObjects(deckHitMeshes, false);
+    if (!hits.length) return null;
+    return hits[0].object.userData || null;
+  }}
+
   canvas.addEventListener("contextmenu", e => e.preventDefault());
   canvas.addEventListener("pointerdown", e => {{
     prevX = e.clientX; prevY = e.clientY; camMoved = false;
+    if (e.button === 0 && !e.shiftKey && !linkMode) {{
+      const hit = hitTest3DLink(e.clientX, e.clientY);
+      if (hit && hit.linkRef) {{
+        draggingLinkRef = hit.linkRef;
+        draggingLinkBaseMid = hit.baseMid;
+        draggingLinkMoved = false;
+        draggingLinkSnap = false;
+        canvas.setPointerCapture(e.pointerId);
+        return;
+      }}
+      const deckHit = hitTest3DDeck(e.clientX, e.clientY);
+      if (deckHit && typeof deckHit.layerIdx === "number") {{
+        const li = deckHit.layerIdx;
+        const mi = deckHit.modelIdx || 0;
+        const lyr = state.layers[li];
+        const b = computeTowerLayerBounds(mi, li);
+        const anchorW = getTowerLocalToWorld(mi, b.cx - (modelCenterX[mi] || 0), layerY(li, mi), b.cz);
+        const hitW = screenToCameraPlane(e.clientX, e.clientY, anchorW);
+        if (lyr && hitW) {{
+          const curOff = getLayerOffset(mi, li);
+          draggingDeckLayerIdx = li;
+          draggingDeckModelIdx = mi;
+          deckDragStartY = e.clientY;
+          deckDragStartX = e.clientX;
+          deckDragMoved = false;
+          deckDragSnap = false;
+          deckDragAnchorWorld = anchorW;
+          deckDragStartHit = hitW.clone();
+          deckStartOffX = curOff.x;
+          deckStartOffY = curOff.y;
+          deckStartOffZ = curOff.z;
+          canvas.setPointerCapture(e.pointerId);
+          return;
+        }}
+      }}
+    }}
     if (e.button === 2 || e.shiftKey) isPanning = true;
     else if (e.button === 0) isOrbiting = true;
+    document.body.classList.add("orbiting");
     canvas.setPointerCapture(e.pointerId);
   }});
   canvas.addEventListener("pointermove", e => {{
-    if (!isOrbiting && !isPanning) return;
+    if (draggingDeckLayerIdx >= 0) {{
+      const dy = e.clientY - deckDragStartY;
+      const dx = e.clientX - deckDragStartX;
+      if (Math.hypot(dx, dy) > 6) {{
+        if (!deckDragSnap) {{ pushHistory(); deckDragSnap = true; }}
+        deckDragMoved = true;
+      }}
+      if (deckDragMoved && deckDragAnchorWorld && deckDragStartHit) {{
+        canvas.style.cursor = "move";
+        const lyr = state.layers[draggingDeckLayerIdx];
+        const curHit = screenToCameraPlane(e.clientX, e.clientY, deckDragAnchorWorld);
+        if (lyr && curHit) {{
+          const wdx = curHit.x - deckDragStartHit.x;
+          const wdy = curHit.y - deckDragStartHit.y;
+          const wdz = curHit.z - deckDragStartHit.z;
+          const yaw = towerYaw[draggingDeckModelIdx] || 0;
+          const c = Math.cos(-yaw), s = Math.sin(-yaw);
+          const ldx = wdx * c + wdz * s;
+          const ldz = -wdx * s + wdz * c;
+          const nextOx = Number(Math.max(-80, Math.min(80, deckStartOffX + ldx)).toFixed(2));
+          const nextOy = Number(Math.max(-45, Math.min(45, deckStartOffY + wdy)).toFixed(2));
+          const nextOz = Number(Math.max(-80, Math.min(80, deckStartOffZ + ldz)).toFixed(2));
+          setLayerOffset(draggingDeckModelIdx, draggingDeckLayerIdx, nextOx, nextOy, nextOz);
+          rebuild3DGeometry();
+          wakeRender();
+        }}
+      }}
+      return;
+    }}
+    if (draggingLinkRef) {{
+      if (Math.hypot(e.clientX - prevX, e.clientY - prevY) > 6) {{
+        if (!draggingLinkSnap) {{ pushHistory(); draggingLinkSnap = true; }}
+        draggingLinkMoved = true;
+      }}
+      if (!draggingLinkMoved) return;
+      const wp = screenToCameraPlane(e.clientX, e.clientY, draggingLinkBaseMid);
+      if (wp) {{
+        const bx = wp.x - draggingLinkBaseMid.x;
+        const by = wp.y - draggingLinkBaseMid.y;
+        const bz = wp.z - draggingLinkBaseMid.z;
+        if (Math.hypot(bx, by, bz) < 0.55) {{
+          draggingLinkRef.curve_mode = "straight";
+          draggingLinkRef.bend_x = 0; draggingLinkRef.bend_y = 0; draggingLinkRef.bend_z = 0;
+        }} else {{
+          draggingLinkRef.curve_mode = "curved";
+          draggingLinkRef.bend_x = Number(bx.toFixed(2));
+          draggingLinkRef.bend_y = Number(by.toFixed(2));
+          draggingLinkRef.bend_z = Number(bz.toFixed(2));
+        }}
+        rebuildLinksOnly();
+        wakeRender();
+      }}
+      return;
+    }}
+    if (!isOrbiting && !isPanning) {{
+      if (!linkMode) {{
+        const hit = hitTest3DLink(e.clientX, e.clientY);
+        if (hit) canvas.style.cursor = "pointer";
+        else {{
+          const dh = hitTest3DDeck(e.clientX, e.clientY);
+          canvas.style.cursor = dh ? "move" : "grab";
+        }}
+      }}
+      return;
+    }}
     const dx = e.clientX - prevX, dy = e.clientY - prevY;
     if (Math.hypot(dx, dy) > 3) camMoved = true;
     prevX = e.clientX; prevY = e.clientY;
@@ -2427,13 +3452,34 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
     }}
     wakeRender();
   }});
-  canvas.addEventListener("pointerup", () => {{
+  canvas.addEventListener("pointerup", e => {{
+    if (draggingDeckLayerIdx >= 0) {{
+      const wasDragged = deckDragMoved;
+      draggingDeckLayerIdx = -1; deckDragMoved = false; deckDragSnap = false;
+      deckDragAnchorWorld = null; deckDragStartHit = null;
+      canvas.style.cursor = "grab";
+      if (wasDragged) {{
+        persistState();
+        rebuildAll();
+      }} else if (!linkMode && selectedId && !presMode) {{
+        selectedId = null; closeInspector(); rebuildAll();
+      }}
+      return;
+    }}
+    if (draggingLinkRef) {{
+      const targetLk = draggingLinkRef;
+      const wasDragged = draggingLinkMoved;
+      draggingLinkRef = null; draggingLinkBaseMid = null; draggingLinkMoved = false; draggingLinkSnap = false;
+      if (wasDragged) {{ persistState(); rebuildAll(); }}
+      else {{ openLinkPopover(targetLk, e.clientX, e.clientY); }}
+      return;
+    }}
     if (!camMoved && !linkMode && selectedId && !presMode) {{ selectedId = null; closeInspector(); rebuildAll(); }}
     isOrbiting = false; isPanning = false;
+    document.body.classList.remove("orbiting");
   }});
 
   window.addEventListener("wheel", e => {{
-    if (flatView) return;
     if (e.target && e.target.closest && e.target.closest("#inspector, #diag-panel, .modal-box")) return;
     e.preventDefault();
     let dy = e.deltaY;
@@ -2461,10 +3507,17 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
       row.querySelector(".mm-name").value = mod.name || "";
       row.querySelector(".mm-desc").value = mod.desc || "";
 
-      row.querySelector(".color-dot-btn").addEventListener("click", () => {{
-        pushHistory();
-        mod.color = MORANDI[(MORANDI.indexOf(mod.color) + 1) % MORANDI.length];
-        persistState(); populateSelectors(); rebuildAll(); renderModelManager();
+      row.querySelector(".color-dot-btn").addEventListener("click", ev => {{
+        ev.stopPropagation();
+        openColorPopover(ev.currentTarget, {{
+          value: mod.color,
+          onSelect: hex => {{
+            if (!hex) return;
+            pushHistory();
+            mod.color = hex;
+            persistState(); populateSelectors(); rebuildAll(); renderModelManager();
+          }},
+        }});
       }});
       row.querySelector(".mm-id").addEventListener("change", e => {{ pushHistory(); mod.id = e.target.value.trim() || `M${{mi+1}}`; persistState(); populateSelectors(); rebuildAll(); }});
       row.querySelector(".mm-name").addEventListener("change", e => {{ pushHistory(); mod.name = e.target.value.trim() || `并行模型 ${{mi+1}}`; persistState(); populateSelectors(); rebuildAll(); }});
@@ -2524,44 +3577,98 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
     renderModelManager();
   }});
 
-  // ================= LAYER & TIMELINE MANAGERS =================
+  // ================= LAYER ADD & SINGLE-LAYER EDITOR =================
   const layerModal = document.getElementById("layer-modal");
-  function renderLayerManager() {{
-    const list = document.getElementById("layer-mgr-list");
-    list.innerHTML = "";
-    state.layers.forEach((lyr, li) => {{
-      const row = document.createElement("div");
-      row.className = "layer-mgr-row";
-      const nCount = state.nodes.filter(n => n.layer === li).length;
-      row.innerHTML = `
-        <button class="color-dot-btn" style="background:${{lyr.color}}"></button>
-        <input type="text" class="lm-id" value="" />
-        <input type="text" class="lm-name" value="" />
-        <input type="text" class="lm-desc" value="" />
-        <button class="btn-danger" style="padding:4px 8px;font-size:11px;">${{nCount ? '删(' + nCount + '点)' : '删除'}}</button>
-      `;
-      row.querySelector(".lm-id").value = lyr.id || "";
-      row.querySelector(".lm-name").value = lyr.name || "";
-      row.querySelector(".lm-desc").value = lyr.desc || "";
-      row.querySelector(".color-dot-btn").addEventListener("click", () => {{ pushHistory(); lyr.color = MORANDI[(MORANDI.indexOf(lyr.color) + 1) % MORANDI.length]; persistState(); refreshLayerDependents(); renderLayerManager(); }});
-      row.querySelector(".lm-id").addEventListener("change", e => {{ pushHistory(); lyr.id = e.target.value.trim() || `L${{li}}`; persistState(); refreshLayerDependents(); }});
-      row.querySelector(".lm-name").addEventListener("change", e => {{ pushHistory(); lyr.name = e.target.value.trim() || `层级 ${{li}}`; persistState(); refreshLayerDependents(); }});
-      row.querySelector(".lm-desc").addEventListener("change", e => {{ pushHistory(); lyr.desc = e.target.value.trim(); persistState(); }});
-      const delBtn = row.querySelector(".btn-danger");
-      if (state.layers.length <= 1) {{ delBtn.disabled = true; delBtn.style.opacity = "0.35"; }}
-      else {{
-        delBtn.addEventListener("click", () => {{
-          pushHistory();
-          const fb = Math.max(0, li - 1);
-          state.nodes.forEach(n => {{ if (n.layer === li) n.layer = fb; else if (n.layer > li) n.layer -= 1; }});
-          state.layers.splice(li, 1); layerVisible.splice(li, 1);
-          autoLayout(true); persistState(); refreshLayerDependents(); renderLayerManager();
-        }});
-      }}
-      list.appendChild(row);
+  const layerEditModal = document.getElementById("layer-edit-modal");
+  let editingLayerIdx = -1;
+
+  function renderNewLayerColorPicker() {{
+    renderMorandiPicker(document.getElementById("new-layer-color-picker"), {{
+      value: newLayerColor,
+      onSelect: hex => {{
+        if (!hex) return;
+        newLayerColor = hex;
+        renderNewLayerColorPicker();
+      }},
     }});
   }}
-  function refreshLayerDependents() {{ syncLayerVisLength(); populateSelectors(); buildLayerChips(); camState.desiredTarget.copy(getModelCenterVec(focusedModelIdx)); rebuildAll(); }}
+  function renderLayerManager() {{
+    newLayerColor = MORANDI[state.layers.length % MORANDI.length];
+    const idInp = document.getElementById("new-layer-id");
+    const nameInp = document.getElementById("new-layer-name");
+    if (idInp) idInp.value = "";
+    if (nameInp) nameInp.value = "";
+    renderNewLayerColorPicker();
+  }}
+  function openLayerEditor(li) {{
+    const lyr = state.layers[li];
+    if (!lyr) return;
+    editingLayerIdx = li;
+    document.getElementById("lem-heading").textContent = `编辑层级 · ${{lyr.id}}`;
+    document.getElementById("lem-id").value = lyr.id || "";
+    document.getElementById("lem-name").value = lyr.name || "";
+    document.getElementById("lem-desc").value = lyr.desc || "";
+    const visBtn = document.getElementById("btn-lem-vis");
+    visBtn.textContent = layerVisible[li] ? "隐藏此层" : "显示此层";
+    const delBtn = document.getElementById("btn-lem-delete");
+    const nCount = state.nodes.filter(n => n.layer === li).length;
+    delBtn.textContent = nCount ? `删除(${{nCount}}点)` : "删除层级";
+    delBtn.disabled = state.layers.length <= 1;
+    delBtn.style.opacity = state.layers.length <= 1 ? "0.35" : "1";
+    const renderLemColor = (hex) => {{
+      renderMorandiPicker(document.getElementById("lem-color-picker"), {{
+        value: hex,
+        onSelect: nextHex => {{
+          if (!nextHex) return;
+          pushHistory();
+          lyr.color = nextHex;
+          persistState();
+          refreshLayerDependents();
+          renderLemColor(nextHex);
+        }},
+      }});
+    }};
+    renderLemColor(lyr.color || MORANDI[li % MORANDI.length]);
+    layerEditModal.classList.add("open");
+  }}
+  document.getElementById("btn-close-lem").addEventListener("click", () => layerEditModal.classList.remove("open"));
+  document.getElementById("btn-lem-done").addEventListener("click", () => layerEditModal.classList.remove("open"));
+  document.getElementById("lem-id").addEventListener("change", e => {{
+    const lyr = state.layers[editingLayerIdx]; if (!lyr) return;
+    pushHistory(); lyr.id = e.target.value.trim() || `L${{editingLayerIdx}}`;
+    document.getElementById("lem-heading").textContent = `编辑层级 · ${{lyr.id}}`;
+    persistState(); refreshLayerDependents();
+  }});
+  document.getElementById("lem-name").addEventListener("change", e => {{
+    const lyr = state.layers[editingLayerIdx]; if (!lyr) return;
+    pushHistory(); lyr.name = e.target.value.trim() || `层级 ${{editingLayerIdx}}`;
+    persistState(); refreshLayerDependents();
+  }});
+  document.getElementById("lem-desc").addEventListener("change", e => {{
+    const lyr = state.layers[editingLayerIdx]; if (!lyr) return;
+    pushHistory(); lyr.desc = e.target.value.trim();
+    persistState();
+  }});
+  document.getElementById("btn-lem-vis").addEventListener("click", () => {{
+    if (editingLayerIdx < 0 || editingLayerIdx >= state.layers.length) return;
+    layerVisible[editingLayerIdx] = !layerVisible[editingLayerIdx];
+    document.getElementById("btn-lem-vis").textContent = layerVisible[editingLayerIdx] ? "隐藏此层" : "显示此层";
+    buildLayerChips(); rebuildAll();
+  }});
+  document.getElementById("btn-lem-delete").addEventListener("click", () => {{
+    if (state.layers.length <= 1 || editingLayerIdx < 0) return;
+    const li = editingLayerIdx;
+    pushHistory();
+    const fb = Math.max(0, li - 1);
+    state.nodes.forEach(n => {{ if (n.layer === li) n.layer = fb; else if (n.layer > li) n.layer -= 1; }});
+    state.layers.splice(li, 1); layerVisible.splice(li, 1);
+    normalizeLayerRows();
+    editingLayerIdx = -1;
+    layerEditModal.classList.remove("open");
+    autoLayout(true); persistState(); refreshLayerDependents();
+  }});
+
+  function refreshLayerDependents() {{ normalizeLayerRows(); syncLayerVisLength(); populateSelectors(); buildLayerChips(); camState.desiredTarget.copy(getModelCenterVec(focusedModelIdx)); rebuildAll(); }}
   document.getElementById("btn-manage-layers").addEventListener("click", () => {{ renderLayerManager(); layerModal.classList.add("open"); }});
   document.getElementById("btn-close-layer-modal").addEventListener("click", () => layerModal.classList.remove("open"));
   document.getElementById("btn-done-layer-modal").addEventListener("click", () => layerModal.classList.remove("open"));
@@ -2569,8 +3676,23 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
     if (state.layers.length >= 12) return;
     pushHistory();
     const idx = state.layers.length, isSch = state.workspace_mode === "schedule";
-    state.layers.push({{ id: (isSch ? "P" : "L") + idx, name: isSch ? `P${{idx}} 扩展层` : `L${{idx}} 扩展层`, desc: "", color: MORANDI[idx % MORANDI.length] }});
-    layerVisible.push(true); autoLayout(true); setCameraView("iso", focusedModelIdx); persistState(); refreshLayerDependents(); renderLayerManager();
+    const idInp = document.getElementById("new-layer-id");
+    const nameInp = document.getElementById("new-layer-name");
+    const customId = idInp ? idInp.value.trim() : "";
+    const customName = nameInp ? nameInp.value.trim() : "";
+    const nextRow = getTotalLayerRows();
+    state.layers.push({{
+      id: customId || ((isSch ? "P" : "L") + idx),
+      name: customName || (isSch ? `扩展层 ${{idx}}` : `扩展层 ${{idx}}`),
+      desc: "",
+      color: newLayerColor || MORANDI[idx % MORANDI.length],
+      row: nextRow,
+      row_order: 0,
+    }});
+    layerVisible.push(true);
+    layerModal.classList.remove("open");
+    normalizeLayerRows();
+    autoLayout(true); setCameraView("iso", focusedModelIdx); persistState(); refreshLayerDependents();
   }});
 
   const timelineModal = document.getElementById("timeline-modal");
@@ -2634,7 +3756,8 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
 
   // ================= INSPECTOR =================
   const insp = document.getElementById("inspector");
-  const edTitle = document.getElementById("ed-title"), edSummary = document.getElementById("ed-summary"), edModel = document.getElementById("ed-model"), edLayer = document.getElementById("ed-layer"), edStatus = document.getElementById("ed-status"), edWeight = document.getElementById("ed-weight"), edWeightVal = document.getElementById("ed-weight-val"), edOrder = document.getElementById("ed-order"), edMetric = document.getElementById("ed-metric"), edSource = document.getElementById("ed-source"), edSourceKind = document.getElementById("ed-source-kind"), edSourceQuote = document.getElementById("ed-source-quote"), edPoints = document.getElementById("ed-points");
+  const edLayerId = document.getElementById("ed-layer-id");
+  const edTitle = document.getElementById("ed-title"), edSummary = document.getElementById("ed-summary"), edModel = document.getElementById("ed-model"), edLayer = document.getElementById("ed-layer"), edStatus = document.getElementById("ed-status"), edWeight = document.getElementById("ed-weight"), edWeightVal = document.getElementById("ed-weight-val"), edOrder = document.getElementById("ed-order"), edMetric = document.getElementById("ed-metric"), edSource = document.getElementById("ed-source"), edSourceKind = document.getElementById("ed-source-kind"), edPoints = document.getElementById("ed-points");
 
   function populateSelectors() {{
     edLayer.innerHTML = "";
@@ -2647,27 +3770,60 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
   function syncInspectorPinButton(n) {{
     const btn = document.getElementById("btn-toggle-pin");
     btn.classList.toggle("star-active", Boolean(n.pinned));
-    btn.textContent = n.pinned ? "★ 已高亮重点" : "☆ 标重点";
+    btn.textContent = n.pinned ? "★" : "☆";
+    btn.title = n.pinned ? "取消重点" : "标重点";
   }}
   function syncInspectorBounds() {{
     const tb = document.getElementById("toolbar-cluster");
     if (tb) insp.style.top = Math.max(76, Math.round(tb.getBoundingClientRect().bottom + 10)) + "px";
   }}
+  const inspNavStack = [];
+  const btnInspBack = document.getElementById("btn-insp-back");
+  function syncInspBackButton() {{
+    btnInspBack.classList.toggle("show", inspNavStack.length > 0);
+  }}
+  btnInspBack.addEventListener("click", () => {{
+    while (inspNavStack.length > 0) {{
+      const prevId = inspNavStack.pop();
+      if (state.nodes.some(x => x.id === prevId) && prevId !== selectedId) {{
+        syncInspBackButton();
+        focusAndSelect(prevId, true, false);
+        return;
+      }}
+    }}
+    syncInspBackButton();
+  }});
+
   function openInspector(id) {{
     const n = state.nodes.find(x => x.id === id);
     if (!n) return;
-    syncInspectorBounds(); syncInspectorPinButton(n);
-    document.getElementById("insp-heading").textContent = `编辑 · ${{state.models[n.model || 0].id}} / ${{state.layers[n.layer].id}}`;
+    syncInspectorBounds(); syncInspectorPinButton(n); syncInspBackButton();
+    document.getElementById("insp-heading-prefix").textContent = `编辑 · ${{state.models[n.model || 0].id}} /`;
+    edLayerId.value = state.layers[n.layer] ? (state.layers[n.layer].id || `L${{n.layer}}`) : `L${{n.layer}}`;
     edTitle.value = n.title || ""; edSummary.value = n.summary || ""; edModel.value = String(n.model || 0); edLayer.value = String(n.layer);
     edStatus.value = n.status || ""; edWeight.value = String(n.weight || 3); edWeightVal.textContent = `${{n.weight}} / 5`;
     edOrder.value = String(Math.round(n.order || 1)); edMetric.value = n.metric || n.due || ""; edSource.value = n.source_ref || "";
     edSourceKind.value = n.source_kind || "unverified";
-    edSourceQuote.value = n.source_quote || "";
     edPoints.value = (n.points || []).join("\\n");
+    renderMorandiPicker(document.getElementById("insp-color-picker"), {{
+      value: n.color || "",
+      allowInherit: true,
+      onSelect: hex => {{
+        pushHistory();
+        n.color = hex || "";
+        persistState();
+        rebuildAll();
+        openInspector(n.id);
+      }},
+    }});
     renderInspectorLinks(id);
     insp.classList.add("open");
   }}
-  function closeInspector() {{ insp.classList.remove("open"); }}
+  function closeInspector() {{
+    inspNavStack.length = 0;
+    syncInspBackButton();
+    insp.classList.remove("open");
+  }}
 
   function renderInspectorLinks(id) {{
     const sections = [
@@ -2683,7 +3839,7 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
         row.className = "rel-item";
         row.innerHTML = '<button type="button" class="tbtn rel-go"></button><span class="rel-tag"></span><button type="button" class="rel-del" aria-label="删除连线">✕</button>';
         row.querySelector(".rel-go").textContent = other?.title || link[direction];
-        row.querySelector(".rel-go").addEventListener("click", () => focusAndSelect(link[direction], true));
+        row.querySelector(".rel-go").addEventListener("click", () => focusAndSelect(link[direction], true, true));
         const tag = row.querySelector(".rel-tag");
         tag.textContent = link.label || "关联";
         row.querySelector(".rel-del").addEventListener("click", () => {{
@@ -2691,22 +3847,7 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
           state.links = state.links.filter(item => item !== link);
           persistState(); rebuildAll(); renderInspectorLinks(id);
         }});
-        const details = document.createElement("details");
-        details.className = "rel-details";
-        details.innerHTML = '<summary>编辑关系与出处</summary><label>关系标签<input data-field="label"></label><label>出处<input data-field="source_ref"></label><label>原文短摘录<textarea data-field="source_quote" rows="2"></textarea></label><label>证据类型<select data-field="source_kind"><option value="unverified">待核对</option><option value="explicit">原文明示</option><option value="inferred">推断</option></select></label>';
-        const fields = details.querySelectorAll("[data-field]");
-        fields.forEach(field => {{
-          const key = field.dataset.field;
-          field.value = link[key] || (key === "source_kind" ? "unverified" : "");
-          field.addEventListener("change", () => {{
-            pushHistory();
-            link[key] = field.value;
-            syncEvidenceKind(link, details.querySelector("select"));
-            tag.textContent = link.label || "关联";
-            persistState(); rebuildAll();
-          }});
-        }});
-        container.append(row, details);
+        container.append(row);
       }});
     }});
   }}
@@ -2721,13 +3862,17 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
     }}
   }}
 
-  function focusAndSelect(id, zoomCloser) {{
+  function focusAndSelect(id, zoomCloser, pushNav) {{
     const n = state.nodes.find(x => x.id === id);
     if (!n) return;
     if (presMode) exitPresentation();
+    if (pushNav && selectedId && selectedId !== id) {{
+      inspNavStack.push(selectedId);
+      if (inspNavStack.length > 24) inspNavStack.shift();
+    }}
     selectedId = id;
     camState.desiredTarget.set(n.x * 0.85, layerY(n.layer) * 0.72, n.z * 0.75);
-    if (zoomCloser) camState.desiredRadius = Math.min(camState.desiredRadius, 28);
+    if (zoomCloser) camState.desiredRadius = Math.min(camState.desiredRadius, 24);
     rebuildAll(); openInspector(id); wakeRender();
   }}
 
@@ -2740,16 +3885,29 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
       handler(n); persistState(); rebuildAll();
     }});
   }}
+  bindEditor(edLayerId, "change", n => {{
+    const lyr = state.layers[n.layer];
+    if (!lyr) return;
+    const nextId = edLayerId.value.trim() || `L${{n.layer}}`;
+    edLayerId.value = nextId;
+    lyr.id = nextId;
+    populateSelectors();
+    edLayer.value = String(n.layer);
+    buildLayerChips();
+  }}, false);
+  edLayerId.addEventListener("keydown", e => {{
+    e.stopPropagation();
+    if (e.key === "Enter") {{ e.preventDefault(); edLayerId.blur(); }}
+  }});
   bindEditor(edTitle, "input", n => {{ n.title = edTitle.value; }}, true);
   bindEditor(edSummary, "input", n => {{ n.summary = edSummary.value; }}, true);
   bindEditor(edStatus, "input", n => {{ n.status = edStatus.value; }}, true);
   bindEditor(edMetric, "input", n => {{ n.metric = edMetric.value; }}, true);
   bindEditor(edSource, "input", n => {{ n.source_ref = edSource.value; syncEvidenceKind(n, edSourceKind); }}, true);
-  bindEditor(edSourceQuote, "input", n => {{ n.source_quote = edSourceQuote.value; syncEvidenceKind(n, edSourceKind); }}, true);
   bindEditor(edSourceKind, "change", n => {{ n.source_kind = edSourceKind.value; syncEvidenceKind(n, edSourceKind); }}, false);
   bindEditor(edPoints, "input", n => {{ n.points = edPoints.value.split(/\\r?\\n/).map(s => s.trim()).filter(Boolean); }}, true);
-  bindEditor(edModel, "change", n => {{ n.model = Number(edModel.value); autoLayout(true); }}, false);
-  bindEditor(edLayer, "change", n => {{ n.layer = Number(edLayer.value); autoLayout(true); }}, false);
+  bindEditor(edModel, "change", n => {{ n.model = Number(edModel.value); document.getElementById("insp-heading-prefix").textContent = `编辑 · ${{state.models[n.model || 0].id}} /`; autoLayout(true); }}, false);
+  bindEditor(edLayer, "change", n => {{ n.layer = Number(edLayer.value); edLayerId.value = state.layers[n.layer]?.id || `L${{n.layer}}`; autoLayout(true); }}, false);
   bindEditor(edWeight, "input", n => {{ n.weight = Number(edWeight.value); edWeightVal.textContent = `${{n.weight}} / 5`; }}, true);
   bindEditor(edOrder, "change", n => {{ n.order = Math.min(1000, Math.max(1, Number(edOrder.value) || 1)); if (state.workspace_mode === "schedule") autoLayout(true); }}, false);
 
@@ -2767,8 +3925,30 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
     selectedId = null; closeInspector(); persistState(); rebuildAll();
   }});
 
-  // ================= TOOLBAR, MODE, CLUE BOARD & PRESENTATION =================
-  document.getElementById("doc-title").textContent = state.title;
+  // ================= TOOLBAR, MODE, EDITABLE TITLE & PRESENTATION =================
+  const docTitleInput = document.getElementById("doc-title");
+  function syncTitleUI() {{
+    docTitleInput.value = state.title || "";
+    document.title = (state.title || "MorphUI Spatial 3D") + " — MorphUI Spatial 3D";
+  }}
+  syncTitleUI();
+  let titleBeforeEdit = state.title || "";
+  docTitleInput.addEventListener("focus", () => {{ titleBeforeEdit = state.title || ""; }});
+  docTitleInput.addEventListener("keydown", e => {{
+    e.stopPropagation();
+    if (e.key === "Enter") {{ e.preventDefault(); docTitleInput.blur(); }}
+    else if (e.key === "Escape") {{ docTitleInput.value = titleBeforeEdit; docTitleInput.blur(); }}
+  }});
+  docTitleInput.addEventListener("blur", () => {{
+    const nextTitle = docTitleInput.value.trim() || INITIAL_BP.title || "MorphUI Spatial 3D";
+    docTitleInput.value = nextTitle;
+    if (nextTitle !== titleBeforeEdit) {{
+      pushHistory();
+      state.title = nextTitle;
+      document.title = nextTitle + " — MorphUI Spatial 3D";
+      persistState();
+    }}
+  }});
   function updateHUDStats() {{
     const mStr = state.models.length > 1 ? `${{state.models.length}} 并行模型 · ` : "";
     document.getElementById("stats-badge").textContent = `${{mStr}}${{state.layers.length}} 层 · ${{state.nodes.length}} 节点`;
@@ -2789,18 +3969,119 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
     }});
   }});
 
+  function reorderOrMergeLayerChip(srcIdx, dstIdx, mode) {{
+    if (srcIdx === dstIdx || srcIdx < 0 || dstIdx < 0) return;
+    ensureLayerRows();
+    const src = state.layers[srcIdx];
+    const dst = state.layers[dstIdx];
+    if (!src || !dst) return;
+    pushHistory();
+    if (mode === "merge") {{
+      // Place both layers side-by-side on the EXACT same 3D elevation row!
+      src.row = dst.row;
+      src.row_order = (dst.row_order || 0) + 1;
+    }} else {{
+      // Reorder src into its own elevation row before or after dst
+      const targetRow = dst.row;
+      if (mode === "before") {{
+        state.layers.forEach((l, i) => {{ if (i !== srcIdx && l.row >= targetRow) l.row += 1; }});
+        src.row = targetRow;
+      }} else {{
+        state.layers.forEach((l, i) => {{ if (i !== srcIdx && l.row > targetRow) l.row += 1; }});
+        src.row = targetRow + 1;
+      }}
+      src.row_order = 0;
+    }}
+    normalizeLayerRows();
+    autoLayout(true);
+    persistState();
+    refreshLayerDependents();
+  }}
+
   function buildLayerChips() {{
+    normalizeLayerRows();
     const wrap = document.getElementById("layer-chips"); wrap.innerHTML = "";
-    state.layers.forEach((lyr, li) => {{
+    const totalRows = getTotalLayerRows();
+
+    const makeChip = (li) => {{
+      const lyr = state.layers[li];
       const btn = document.createElement("button");
+      btn.type = "button";
       btn.className = "layer-chip" + (layerVisible[li] ? "" : " off");
+      btn.dataset.layerIdx = String(li);
+      btn.title = "点击编辑层级信息 · 按住拖动排序或叠放为同一层";
       const swatch = document.createElement("span");
       swatch.className = "sw";
       swatch.style.backgroundColor = lyr.color;
       btn.append(swatch, `${{lyr.id}} ${{lyr.name}}`);
-      btn.addEventListener("click", () => {{ layerVisible[li] = !layerVisible[li]; btn.classList.toggle("off", !layerVisible[li]); rebuildAll(); }});
-      wrap.appendChild(btn);
-    }});
+
+      // Pointer drag-to-sort / drop-center-to-merge, click-to-edit!
+      btn.addEventListener("pointerdown", e => {{
+        if (e.button !== 0) return;
+        e.stopPropagation();
+        const startX = e.clientX, startY = e.clientY;
+        let dragging = false;
+        let targetEl = null, targetIdx = -1, dropMode = "";
+
+        const clearIndicators = () => {{
+          wrap.querySelectorAll(".layer-chip").forEach(c => c.classList.remove("drop-before", "drop-after", "drop-merge"));
+        }};
+
+        const onMove = ev => {{
+          if (!dragging && Math.hypot(ev.clientX - startX, ev.clientY - startY) > 6) {{
+            dragging = true;
+            btn.classList.add("dragging-chip");
+          }}
+          if (!dragging) return;
+          clearIndicators();
+          targetEl = null; targetIdx = -1; dropMode = "";
+          const elUnder = document.elementFromPoint(ev.clientX, ev.clientY);
+          const chip = elUnder && elUnder.closest ? elUnder.closest(".layer-chip") : null;
+          if (chip && chip !== btn && chip.dataset.layerIdx !== undefined) {{
+            targetEl = chip;
+            targetIdx = Number(chip.dataset.layerIdx);
+            const r = chip.getBoundingClientRect();
+            const ratio = (ev.clientX - r.left) / Math.max(1, r.width);
+            if (ratio < 0.28) {{ dropMode = "before"; chip.classList.add("drop-before"); }}
+            else if (ratio > 0.72) {{ dropMode = "after"; chip.classList.add("drop-after"); }}
+            else {{ dropMode = "merge"; chip.classList.add("drop-merge"); }}
+          }}
+        }};
+
+        const onUp = () => {{
+          window.removeEventListener("pointermove", onMove);
+          window.removeEventListener("pointerup", onUp);
+          btn.classList.remove("dragging-chip");
+          clearIndicators();
+          if (dragging && targetIdx >= 0 && dropMode) {{
+            reorderOrMergeLayerChip(li, targetIdx, dropMode);
+          }} else if (!dragging) {{
+            openLayerEditor(li);
+          }}
+        }};
+        window.addEventListener("pointermove", onMove);
+        window.addEventListener("pointerup", onUp);
+      }});
+      return btn;
+    }};
+
+    for (let r = 0; r < totalRows; r++) {{
+      const inRow = state.layers
+        .map((l, idx) => ({{ l, idx }}))
+        .filter(x => x.l.row === r)
+        .sort((a, b) => (a.l.row_order - b.l.row_order) || (a.idx - b.idx));
+      if (!inRow.length) continue;
+      if (inRow.length === 1) {{
+        wrap.appendChild(makeChip(inRow[0].idx));
+      }} else {{
+        const grp = document.createElement("span");
+        grp.className = "layer-row-group";
+        grp.title = "同一高度层的并列层级（拖出边缘可拆分为独立层）";
+        inRow.forEach(item => grp.appendChild(makeChip(item.idx)));
+        wrap.appendChild(grp);
+      }}
+    }}
+
     const addChip = document.createElement("button"); addChip.className = "layer-chip-add"; addChip.textContent = "＋ 层级";
     addChip.addEventListener("click", () => {{ renderLayerManager(); layerModal.classList.add("open"); }});
     wrap.appendChild(addChip);
@@ -2814,14 +4095,23 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
   document.getElementById("btn-zoom-in").addEventListener("click", () => zoomByFactor(0.76));
   document.getElementById("btn-zoom-out").addEventListener("click", () => zoomByFactor(1.30));
   document.getElementById("btn-zoom-fit").addEventListener("click", () => setCameraView("iso", -1));
+  const btnLinkDensity = document.getElementById("btn-link-density");
+  function syncLinkDensityBtn() {{
+    if (!btnLinkDensity) return;
+    if (linkDensity === "backbone") {{ btnLinkDensity.textContent = "🧭 主干脉络"; btnLinkDensity.classList.add("active"); }}
+    else if (linkDensity === "all") {{ btnLinkDensity.textContent = "🧭 全部连线"; btnLinkDensity.classList.remove("active"); }}
+    else {{ btnLinkDensity.textContent = "🧭 仅看选中"; btnLinkDensity.classList.add("active"); }}
+  }}
+  syncLinkDensityBtn();
+  btnLinkDensity.addEventListener("click", () => {{
+    linkDensity = linkDensity === "backbone" ? "all" : (linkDensity === "all" ? "selected" : "backbone");
+    syncLinkDensityBtn();
+    rebuildAll();
+  }});
   document.getElementById("btn-only-pinned").addEventListener("click", () => {{ onlyPinned = !onlyPinned; document.getElementById("btn-only-pinned").classList.toggle("star-active", onlyPinned); rebuildAll(); }});
   document.getElementById("btn-diag").addEventListener("click", () => {{ diagMode = !diagMode; document.getElementById("btn-diag").classList.toggle("diag-active", diagMode); rebuildAll(); }});
   document.getElementById("btn-close-diag").addEventListener("click", () => {{ diagMode = false; document.getElementById("btn-diag").classList.remove("diag-active"); rebuildAll(); }});
 
-  document.getElementById("btn-clue-mode").addEventListener("click", () => {{
-    state.theme = (state.theme === "clueboard") ? "light" : "clueboard";
-    applyThemeClass(); syncSceneTheme(); persistState(); rebuildAll();
-  }});
   document.getElementById("btn-theme").addEventListener("click", () => {{
     state.theme = (state.theme === "dark") ? "light" : "dark";
     applyThemeClass(); syncSceneTheme(); persistState(); rebuildAll();
@@ -2834,7 +4124,7 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
     towerYaw = state.models.map(() => 0);
     towerDesiredYaw = towerYaw.slice();
     focusedModelIdx = -1; selectedId = null; closeInspector();
-    syncLayerVisLength(); applyThemeClass(); syncSceneTheme(); syncModeUI();
+    syncLayerVisLength(); applyThemeClass(); syncSceneTheme(); syncModeUI(); syncTitleUI();
     autoLayout(true); populateSelectors(); buildLayerChips(); setCameraView("iso", -1); rebuildAll();
   }});
 
@@ -2854,15 +4144,49 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
     autoLayout(true); selectedId = newId; persistState(); rebuildAll(); openInspector(newId);
   }});
 
-  function exitLinkMode() {{ linkMode = false; linkSourceId = null; document.getElementById("btn-link-mode").classList.remove("warn-active"); document.getElementById("mode-banner").style.display = "none"; }}
+  function exitLinkMode() {{
+    linkMode = false; linkSourceId = null;
+    linkDragSvg.style.display = "none";
+    document.getElementById("btn-link-mode").classList.remove("warn-active");
+    document.getElementById("mode-banner").style.display = "none";
+  }}
+  document.querySelectorAll("#link-banner-presets .mb-swatch").forEach(btn => {{
+    btn.addEventListener("click", () => {{
+      activeLinkKind = btn.dataset.lkind || "support";
+      activeLinkColor = btn.dataset.lcol || "#6B8199";
+      syncLinkBannerColorUI();
+    }});
+  }});
+  document.getElementById("btn-link-more-colors").addEventListener("click", ev => {{
+    ev.stopPropagation();
+    openColorPopover(ev.currentTarget, {{
+      value: activeLinkColor,
+      onSelect: hex => {{
+        if (!hex) return;
+        activeLinkColor = hex;
+        if (hex.toUpperCase() === "#B8534B") activeLinkKind = "risk";
+        else if (hex.toUpperCase() === "#6F8F83") activeLinkKind = "verified";
+        else if (hex.toUpperCase() === "#C49A45") activeLinkKind = "hypothesis";
+        else activeLinkKind = "support";
+        syncLinkBannerColorUI();
+      }},
+    }});
+  }});
   document.getElementById("btn-link-mode").addEventListener("click", () => {{
     if (linkMode) {{ exitLinkMode(); rebuildAll(); }}
-    else {{ linkMode = true; linkSourceId = null; document.getElementById("btn-link-mode").classList.add("warn-active"); document.getElementById("mode-banner-text").textContent = "线索连线：请先点击「起点节点」（支持跨并行模型连线）"; document.getElementById("mode-banner").style.display = "flex"; }}
+    else {{
+      linkMode = true; linkSourceId = null;
+      syncLinkBannerColorUI();
+      document.getElementById("btn-link-mode").classList.add("warn-active");
+      document.getElementById("mode-banner-text").textContent = "线索连线：按住节点直线拖出直线、弧线拖出曲线（松手写注释）";
+      document.getElementById("mode-banner").style.display = "flex";
+    }}
   }});
   document.getElementById("btn-cancel-mode").addEventListener("click", () => {{ exitLinkMode(); rebuildAll(); }});
   document.getElementById("btn-relayout").addEventListener("click", () => {{
     pushHistory();
-    state.models.forEach(m => {{ m.posX = null; m.posZ = null; m.yaw = 0; }});
+    state.models.forEach(m => {{ m.posX = null; m.posZ = null; m.yaw = 0; m.axis_off_x = 0; m.axis_off_y = 0; m.axis_off_z = 0; m.axis_scale = 1.0; }});
+    state.layers.forEach(l => {{ l.offset_x = 0; l.offset_y = 0; l.offset_z = 0; l.model_offsets = {{}}; }});
     towerYaw = state.models.map(() => 0);
     towerDesiredYaw = towerYaw.slice();
     autoLayout(true); setCameraView("iso", -1); persistState(); rebuildAll();
@@ -2919,7 +4243,6 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
       else if (e.key === "Escape") exitPresentation();
       return;
     }}
-    if (flatView) return;
     if (e.key === "=" || e.key === "+") zoomByFactor(0.78);
     else if (e.key === "-") zoomByFactor(1.28);
     else if (e.key === "0") setCameraView("iso", -1);
@@ -3045,7 +4368,7 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
   }}
 
   document.getElementById("btn-download-html-snapshot").addEventListener("click", () => {{
-    const html = buildOfflineHTML(cloneState(), flatView ? "2d" : "3d");
+    const html = buildOfflineHTML(cloneState(), "3d");
     const url = URL.createObjectURL(new Blob([html], {{ type: "text/html;charset=utf-8" }}));
     const link = document.createElement("a");
     link.href = url;
@@ -3054,86 +4377,10 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   }});
 
-  const flatStage = document.getElementById("flat-stage");
-  const flatSearch = document.getElementById("flat-search");
-  const flatToggle = document.getElementById("btn-flat");
-
-  function positionFlatStage() {{
-    const toolbar = document.querySelector(".hud-top");
-    flatStage.style.setProperty("--flat-top", `${{Math.ceil(toolbar.getBoundingClientRect().bottom) + 12}}px`);
-  }}
-
-  function setView(useFlat) {{
-    if (!useFlat && !startRenderer()) {{
-      useFlat = true;
-      document.getElementById("flat-note").textContent = "当前浏览器无法启动 WebGL";
-    }}
-    if (useFlat && presMode) exitPresentation();
-    flatView = useFlat;
-    document.body.classList.toggle("flat-view", flatView);
-    flatStage.hidden = !flatView;
-    flatToggle.setAttribute("aria-pressed", String(flatView));
-    flatToggle.textContent = flatView ? "切到 3D" : "2D 列表";
-    if (flatView) positionFlatStage();
-    rebuildAll();
-  }}
-
-  function renderFlat() {{
-    const list = document.getElementById("flat-content");
-    list.replaceChildren();
-    const query = flatSearch.value.trim().toLowerCase();
-    const lineage = getLineage(selectedId);
-    state.models.forEach((model, mi) => state.layers.forEach((layer, li) => {{
-      if (!layerVisible[li]) return;
-      const nodes = state.nodes.filter(node => (node.model || 0) === mi && node.layer === li
-        && (!onlyPinned || node.pinned)
-        && [node.title, node.summary, node.source_ref, node.source_quote].some(value => value?.toLowerCase().includes(query)));
-      if (!nodes.length) return;
-      const group = document.createElement("section");
-      group.className = "flat-layer";
-      const heading = document.createElement("h2");
-      heading.textContent = state.models.length > 1 ? `${{model.name}} · ${{layer.name}}` : layer.name;
-      const grid = document.createElement("div");
-      grid.className = "flat-grid";
-      nodes.sort((a, b) => a.order - b.order).forEach(node => {{
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "flat-node";
-        button.setAttribute("aria-pressed", String(node.id === selectedId));
-        button.classList.toggle("flat-selected", node.id === selectedId);
-        button.classList.toggle("flat-upstream", lineage.upstream.has(node.id));
-        button.classList.toggle("flat-downstream", lineage.downstream.has(node.id));
-        button.classList.toggle("flat-dim", Boolean(selectedId) && node.id !== selectedId
-          && !lineage.upstream.has(node.id) && !lineage.downstream.has(node.id));
-        button.classList.toggle("flat-link-source", linkSourceId === node.id);
-        const relationship = lineage.upstream.has(node.id) ? " · 上游" : (lineage.downstream.has(node.id) ? " · 下游" : "");
-        const slot = Math.max(0, Math.round(node.order) - 1);
-        const stage = getModelTimeline(mi)[slot] || `阶段 ${{slot + 1}}`;
-        const meta = document.createElement("small");
-        meta.textContent = `${{state.workspace_mode === "schedule" ? stage : "序号 " + node.order}}${{relationship}}`;
-        const title = document.createElement("strong");
-        title.textContent = `${{node.pinned ? "★ " : ""}}${{node.title}}`;
-        const summary = document.createElement("span");
-        summary.textContent = node.summary;
-        const source = document.createElement("small");
-        source.textContent = node.source_ref ? `${{sourceLabels[node.source_kind] || "待核对"}} · ${{node.source_ref}}` : "";
-        button.append(meta, title, summary, source);
-        button.addEventListener("click", () => handleNodeClick(node.id));
-        grid.append(button);
-      }});
-      group.append(heading, grid);
-      list.append(group);
-    }}));
-    if (!list.childElementCount) list.textContent = "没有符合条件的节点";
-    updateHUDStats(); renderDiagnosticsPanel();
-  }}
-
   function rebuildAll() {{
-    if (flatView) renderFlat();
-    else {{ rebuild3DGeometry(); rebuildOverlayDOM(); }}
+    rebuild3DGeometry();
+    rebuildOverlayDOM();
   }}
-  flatSearch.addEventListener("input", renderFlat);
-  flatToggle.addEventListener("click", () => setView(!flatView));
 
   // ================= IDLE-SLEEP 60FPS RENDER LOOP (0% CPU/GPU WHEN AT REST!) =================
   const projVec = new THREE.Vector3();
@@ -3142,11 +4389,17 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
   function projectToScreen(worldPos) {{
     projVec.copy(worldPos).project(camera);
     const visible = projVec.z < 1.0 && projVec.z > -1.0;
-    return {{ x: (projVec.x * 0.5 + 0.5) * window.innerWidth, y: (-projVec.y * 0.5 + 0.5) * window.innerHeight, dist: camera.position.distanceTo(worldPos), visible }};
+    return {{
+      x: (projVec.x * 0.5 + 0.5) * window.innerWidth,
+      y: (-projVec.y * 0.5 + 0.5) * window.innerHeight,
+      dist: camera.position.distanceTo(worldPos),
+      ndcZ: projVec.z,
+      visible
+    }};
   }}
 
   function animate() {{
-    if (flatView || !renderer) {{ rafActive = false; return; }}
+    if (!renderer) {{ rafActive = false; return; }}
     const dt = Math.min(clock.getDelta(), 0.05);
     const damp = 1 - Math.exp(-13.5 * dt);
 
@@ -3200,17 +4453,6 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
       el.style.zIndex = "8900";
     }});
 
-    deckAnchorsForLabels.forEach(item => {{
-      const el = layerTagEls.get(item.layerIdx); if (!el) return;
-      const wp = getTowerLocalToWorld(item.modelIdx || 0, item.localX, item.worldY, item.localZ);
-      const p = projectToScreen(wp);
-      if (!p.visible) {{ el.style.display = "none"; return; }}
-      el.style.display = "flex";
-      el.style.left = Math.max(14, Math.min(window.innerWidth - 170, p.x)) + "px";
-      el.style.top = Math.max(85, Math.min(window.innerHeight - 85, p.y)) + "px";
-      el.style.zIndex = String(Math.max(15, Math.round(5000 - p.dist * 60)));
-    }});
-
     timeTickEls.forEach(entry => {{
       const it = entry.item;
       const wp = getTowerLocalToWorld(it.modelIdx || 0, it.localX, it.worldY, it.localZ);
@@ -3222,13 +4464,41 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
       entry.el.style.zIndex = "30";
     }});
 
+    // Adaptive semantic zoom ratio relative to overview fit radius:
+    // Overview (~1.0) = compact cards & hidden line labels;
+    // Slight zoom-in (<= 0.86) = line annotations appear FIRST;
+    // Moderate zoom-in (<= 0.74) = full card details expand!
+    const overviewFit = Math.max(24, computeFitRadius("iso", focusedModelIdx));
+    const zoomRatio = camState.radius / overviewFit;
+    const showLineLabels = zoomRatio <= 0.80;
+    const compactCardsByZoom = zoomRatio > 0.70;
+
     linkTagEls.forEach(item => {{
       const p = projectToScreen(item.pos);
-      if (!p.visible) {{ item.el.style.display = "none"; return; }}
+      const isEditingThis = editingLinkRef && item.linkRef === editingLinkRef;
+      if (!p.visible || (!isEditingThis && !showLineLabels && p.dist > 34)) {{
+        item.el.style.display = "none";
+        return;
+      }}
       item.el.style.display = "block";
       item.el.style.left = p.x + "px";
       item.el.style.top = p.y + "px";
       item.el.style.zIndex = "8800";
+    }});
+
+    // Exact camera view-space depth sorting (ndcZ: smaller = strictly closer to camera!)
+    // Prevents back panels from EVER occluding closer front panels during 360° rotation!
+    const depthSorted = [];
+
+    deckAnchorsForLabels.forEach(item => {{
+      const el = layerTagEls.get(item.layerIdx); if (!el) return;
+      const wp = getTowerLocalToWorld(item.modelIdx || 0, item.localX, item.worldY, item.localZ);
+      const p = projectToScreen(wp);
+      if (!p.visible) {{ el.style.display = "none"; return; }}
+      el.style.display = "flex";
+      el.style.left = Math.max(14, Math.min(window.innerWidth - 210, p.x)) + "px";
+      el.style.top = Math.max(85, Math.min(window.innerHeight - 85, p.y)) + "px";
+      depthSorted.push({{ el, ndcZ: p.ndcZ, dist: p.dist, dragging: false }});
     }});
 
     state.nodes.forEach(n => {{
@@ -3237,13 +4507,20 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
       const p = projectToScreen(worldPos);
       if (!p.visible) {{ el.style.display = "none"; return; }}
       el.style.display = "block";
-      el.classList.toggle("zoom-compact", p.dist > 34);
-      const scale = Math.max(0.54, Math.min(1.04, 30 / Math.max(15, p.dist)));
+      el.classList.toggle("zoom-compact", compactCardsByZoom && p.dist > 28);
+      const scale = Math.max(0.56, Math.min(1.06, 30 / Math.max(15, p.dist)));
       el.style.transform = `translate3d(${{p.x.toFixed(1)}}px, ${{p.y.toFixed(1)}}px, 0) translate(-50%, -56%) scale(${{scale.toFixed(3)}})`;
-      if (!el.classList.contains("selected") && !el.classList.contains("dragging")) {{
-        el.style.zIndex = String(Math.max(20, Math.round(6000 - p.dist * 80)));
-      }}
+      depthSorted.push({{ el, ndcZ: p.ndcZ, dist: p.dist, dragging: el.classList.contains("dragging") }});
     }});
+
+    // Sort farthest (largest ndcZ) -> closest (smallest ndcZ), assign strictly unique monotonic z-index
+    depthSorted.sort((a, b) => (b.ndcZ - a.ndcZ) || (b.dist - a.dist));
+    for (let i = 0; i < depthSorted.length; i++) {{
+      const item = depthSorted[i];
+      if (!item.dragging) {{
+        item.el.style.zIndex = String(100 + i * 2);
+      }}
+    }}
 
     // Idle-sleep check: stop RAF completely when camera & all towers have settled (0% GPU/CPU at rest!)
     const settled = Math.abs(dTheta) < 0.0005 && Math.abs(dPhi) < 0.0005 && Math.abs(dRadius) < 0.01 && dTarget < 0.01 && !anyTowerSpinning;
@@ -3254,14 +4531,13 @@ def render_spatial_3d(bp: Dict, *, default_view: str = "3d") -> str:
     needsRender = false;
     requestAnimationFrame(animate);
   }}
-  setView(flatView);
+  rebuildAll();
 
   window.addEventListener("resize", () => {{
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
     renderer?.setSize(window.innerWidth, window.innerHeight);
     syncInspectorBounds();
-    if (flatView) positionFlatStage();
     wakeRender();
   }});
 }})();
