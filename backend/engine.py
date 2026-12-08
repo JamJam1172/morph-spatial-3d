@@ -7,6 +7,7 @@ Zero-dependency OpenAI-compatible 3D Spatial Structure Workbench Engine (Route B
 """
 import json
 import os
+import re
 import ssl
 import time
 import urllib.error
@@ -46,7 +47,19 @@ class MorphUIEngine:
     def is_configured(self) -> bool:
         return bool(self.api_key and self.api_key != "your_api_key_here")
 
-    def _chat(self, system_prompt: str, user_prompt: str, temperature: float = 0.3, max_tokens: int = 2400) -> Tuple[str, Dict]:
+    def _parse_json_lenient(self, raw_text: str) -> Dict:
+        cleaned = strip_markdown_fences(raw_text)
+        try:
+            return json.loads(cleaned)
+        except json.JSONDecodeError:
+            repaired = re.sub(r",\s*([}\]])", r"\1", cleaned)
+            start = repaired.find("{")
+            end = repaired.rfind("}")
+            if start != -1 and end > start:
+                repaired = repaired[start:end + 1]
+            return json.loads(repaired)
+
+    def _chat(self, system_prompt: str, user_prompt: str, temperature: float = 0.3, max_tokens: int = 2400, json_mode: bool = False) -> Tuple[str, Dict]:
         if not self.is_configured():
             raise RuntimeError("未检测到 LLM_API_KEY。请复制 .env.example 为 .env 并填入 API Key（内置论文与商业计划 3D 示范无需 Key 即可直接体验与编辑）。")
 
@@ -61,9 +74,11 @@ class MorphUIEngine:
             "max_tokens": max_tokens,
             "stream": True,
         }
+        if json_mode:
+            payload["response_format"] = {"type": "json_object"}
         if "kimi" in self.model.lower():
             payload["temperature"] = 1
-            payload["max_tokens"] = max(max_tokens, 6000)
+            payload["max_tokens"] = max(max_tokens, 12000)
 
         data = json.dumps(payload).encode("utf-8")
         req = urllib.request.Request(
@@ -126,12 +141,24 @@ class MorphUIEngine:
             f"请深入阅读以下文档/需求，严格按真实逻辑层级、行文顺序与重要权重拆解为非对称 3D 空间结构蓝图 JSON：\n\n{user_text}",
             temperature=0.3,
             max_tokens=2400,
+            json_mode=True,
         )
-        bp_clean = strip_markdown_fences(bp_raw)
         try:
-            blueprint = json.loads(bp_clean)
+            blueprint = self._parse_json_lenient(bp_raw)
         except json.JSONDecodeError as e:
             raise RuntimeError(f"模型返回的空间结构 JSON 解析失败，请重试：{e}")
+
+        # Coerce common LLM synonym values for link.kind before strict schema validation
+        valid_kinds = {"support", "risk", "verified", "hypothesis"}
+        kind_aliases = {
+            "risk": "risk", "warning": "risk", "blocker": "risk", "conflict": "risk", "constraint": "risk",
+            "verified": "verified", "confirmed": "verified", "proven": "verified", "done": "verified",
+            "hypothesis": "hypothesis", "guess": "hypothesis", "unverified": "hypothesis", "speculative": "hypothesis",
+        }
+        for lk in blueprint.get("links") or []:
+            if isinstance(lk, dict):
+                k = str(lk.get("kind") or "support").strip().lower()
+                lk["kind"] = k if k in valid_kinds else kind_aliases.get(k, "support")
 
         validate_blueprint(blueprint)
         source = " ".join(user_text.split())
